@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가장 짧은 길이 가장 빠른 길일까? — 제트기류 항로 실험실</title>
+<meta name="claude:search" content="인천에서 출발하는 항공 노선의 대권항로와 평면 지도 위 직선을 비교하는 학습용 계산 프로그램입니다. 실제 지구 모양(WGS84 타원체), 순항 고도, 자전축 기울기와 실시간 자전, 낮과 밤을 반영하고, 제트기류 세기를 바꾸며 왕복 비행시간과 요소별 오차를 비교합니다. 메르카토르 지도와 우주에서 본 지구본, 노선 비교표로 구성된 학술제 탐구 도구입니다.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="kicker">학술제 탐구 프로그램 · 공통수학 × 지구과학</p>
+  <h1>가장 짧은 길이 가장 빠른 길일까?</h1>
+  <p class="lead">전 세계 공항 사이의 항로에서 실제 지구의 모양과 자전, 순항 고도, 지구 전체의 바람(무역풍·편서풍·제트기류)이 비행시간을 어떻게 바꾸는지 계산합니다.</p>
+</header>
+
+<section class="scene">
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 960 540" aria-label="우주에서 본 지구 위를 날아가는 비행기"></svg>
+    <div id="hud" class="hud"></div>
+  </div>
+  <div class="scenectl">
+    <button id="play" type="button">일시정지</button>
+    <button id="restart" type="button">처음부터</button>
+    <button id="follow" type="button" disabled>비행기 따라가기</button>
+    <span class="seg">
+      <label><input type="radio" name="dir" value="out" checked> 가는 편</label>
+      <label><input type="radio" name="dir" value="back"> 오는 편</label>
+    </span>
+    <span class="seg">
+      <label><input type="radio" name="rmode" value="short" checked> 최단 경로</label>
+      <label><input type="radio" name="rmode" value="fast"> 가장 빠른 경로</label>
+    </span>
+    <label>재생 속도
+      <select id="dur">
+        <option value="20">전체 비행 20초</option>
+        <option value="45" selected>전체 비행 45초</option>
+        <option value="120">전체 비행 2분</option>
+      </select>
+    </label>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="비행 진행">
+  </div>
+  <p class="note small">출발 시각은 아래 "지구 시각"을 따릅니다. 비행하는 동안 실제 태양 위치에 맞춰 낮과 밤이 바뀝니다.</p>
+</section>
+
+<section class="controls card">
+  <div class="routepick">
+    <div class="apbox"><label for="from">출발 공항</label>
+      <input id="from" autocomplete="off" spellcheck="false" placeholder="도시, 공항 이름, 코드로 검색">
+      <ul id="fromList" class="aplist" hidden></ul>
+    </div>
+    <button id="swap" type="button" aria-label="출발과 도착 바꾸기">⇄</button>
+    <div class="apbox"><label for="to">도착 공항</label>
+      <input id="to" autocomplete="off" spellcheck="false" placeholder="예: 런던, LHR, Zurich">
+      <ul id="toList" class="aplist" hidden></ul>
+    </div>
+    <p class="small muted">칸을 누르면 나라별(가나다순) 공항 목록이 열리고, 글자를 치면 바로 검색됩니다 (한국어·영어 도시 이름, 나라, 3글자 코드) · 전 세계 대형 공항 1,147곳 (OurAirports 자료)</p>
+  </div>
+  <div class="windbox">
+    <div class="windctl">
+      <label>비행기 자체 속도 <b id="tasVal"></b>
+        <input id="tas" type="range" min="750" max="950" step="10" value="830">
+      </label>
+      <label>제트기류 세기 (겨울 평균) <b id="windVal"></b>
+        <input id="wind" type="range" min="0" max="300" step="10" value="180">
+      </label>
+      <label>달 (계절)
+        <select id="month">
+          <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option>
+          <option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option>
+          <option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>지구 모양</legend>
+        <label class="check"><input type="radio" name="shape" value="sphere"> 완전한 구</label>
+        <label class="check"><input type="radio" name="shape" value="wgs84" checked> 실제 지구 (WGS84 타원체)</label>
+      </fieldset>
+      <label>순항 고도 <b id="altVal"></b>
+        <input id="alt" type="range" min="0" max="13" step="0.5" value="11">
+      </label>
+    </div>
+    <figure class="windfig">
+      <figcaption>순항 고도에서 위도별로 부는 바람 (<span class="red">동아시아·서태평양</span>, <span class="muted">세계 평균</span>, 파란 띠: 이번 노선)</figcaption>
+      <svg id="windchart" viewBox="0 0 360 300" aria-label="위도별 동서 방향 바람 세기 그래프"></svg>
+    </figure>
+  </div>
+</section>
+
+<section class="card timebar">
+  <div class="clock">
+    <span class="label">지구 시각 (한국 시간)</span>
+    <b id="clock"></b>
+    <span id="sunInfo" class="muted"></span>
+  </div>
+  <div class="timectl">
+    <input id="when" type="datetime-local">
+    <button id="now" type="button">지금</button>
+    <label>흐르는 속도
+      <select id="speed">
+        <option value="0">멈춤</option>
+        <option value="1" selected>실제 속도</option>
+        <option value="3600">1초 = 1시간 (자전 보기)</option>
+        <option value="86400">1초 = 1일 (계절 보기)</option>
+        <option value="2592000">1초 = 30일 (공전 보기)</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<section class="maps">
+  <figure class="card">
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편, 어두운 부분: 지금 밤인 지역</figcaption>
+    <svg id="flat" viewBox="0 0 640 400"></svg>
+  </figure>
+  <figure class="card">
+    <figcaption>
+      <b>② 지구본</b>
+      <span class="seg">
+        <label><input type="radio" name="view" value="route" checked> 항로 중심 (끌어서 돌리기)</label>
+        <label><input type="radio" name="view" value="space"> 우주에서 보기</label>
+      </span>
+    </figcaption>
+    <svg id="globe" viewBox="0 0 400 400"></svg>
+    <p id="viewNote" class="note small"></p>
+  </figure>
+</section>
+
+<section class="results">
+  <div class="card">
+    <h2>거리 비교</h2>
+    <dl id="dist"></dl>
+  </div>
+  <div class="card">
+    <h2>바람 모델로 계산한 비행시간</h2>
+    <dl id="time"></dl>
+    <p class="note">위 네 줄은 최단 경로를 그대로 왕복한 경우입니다. "가장 빠른 길"은 대권항로를 남북으로 휘게 만든 후보 경로 수백 개의 비행시간을 계산해서 가장 짧은 것을 고른 결과입니다.</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>③ 현실 요소별 영향 비교 (현재 노선)</h2>
+  <p class="muted">모델을 현실에 가깝게 만들 때마다 결과가 얼마나 바뀌는지 보여 줍니다. 막대는 비행시간으로 바꾼 크기입니다.</p>
+  <div id="budget" class="budget"></div>
+</section>
+
+<section class="card">
+  <h2>④ 실제 비행시간으로 바람 거꾸로 계산하기</h2>
+  <p>항공사 시간표에서 같은 노선의 가는 편·오는 편 소요 시간을 넣으세요. (시간표 시간에는 지상 이동 시간이 들어 있어서 뺍니다)</p>
+  <div class="actual">
+    <label>가는 편 (출발 → <span class="destName"></span>)
+      <span><input id="outH" type="number" min="0" max="20" placeholder="시간"> 시간 <input id="outM" type="number" min="0" max="59" placeholder="분"> 분</span>
+    </label>
+    <label>오는 편 (<span class="destName"></span> → 출발)
+      <span><input id="backH" type="number" min="0" max="20" placeholder="시간"> 시간 <input id="backM" type="number" min="0" max="59" placeholder="분"> 분</span>
+    </label>
+    <label>지상 이동 시간(양쪽 합)
+      <span><input id="taxi" type="number" min="0" max="120" value="30"> 분</span>
+    </label>
+  </div>
+  <div id="estimate" class="estimate">시간을 입력하면 결과가 나옵니다.</div>
+</section>
+
+<section class="card">
+  <h2>⑤ 여러 노선 비교 (출발 공항 기준, 현재 설정)</h2>
+  <div class="tablewrap"><table id="table"></table></div>
+  <p class="note">동서로 오가는 노선은 바람 때문에 왕복 시간 차가 크고, 남북 노선은 차이가 작습니다. 표의 시간은 모두 모델 계산값입니다.</p>
+</section>
+
+<section class="card assumptions">
+  <h2>모델에 넣은 것과 남은 한계</h2>
+  <ul>
+    <li><b>넣은 것</b>: 실제 지구 모양(WGS84 타원체), 순항 고도, 자전축 기울기 23.44°와 실제 시각에 맞춘 자전·공전(낮과 밤, 계절), 지구 전체의 바람(남·북반구 제트기류, 적도의 약한 동풍, 계절에 따른 이동, 동아시아 제트기류 강화).</li>
+    <li><b>바람 모델</b>: 비행기가 나는 높이(약 10km)에서는 땅 근처의 무역풍·극동풍과 달리 중위도 대부분에서 서풍이 붑니다. 위도별 평균값을 쓴 단순화된 모델입니다.</li>
+    <li><b>자전</b>은 비행시간에 직접 영향을 주지 않습니다. 공기도 지구와 함께 돌기 때문입니다. 대신 자전이 만드는 전향력이 편서풍의 방향을 만듭니다.</li>
+    <li><b>남은 한계</b>: 실제 바람은 날마다 위치와 세기가 바뀌고 굽이칩니다. 실제 항로는 바람을 타려고 돌아가거나, 항공로·공역 규칙(예: 러시아 영공 우회) 때문에 최단 경로와 다릅니다. 이륙·상승·하강 구간의 속도 변화와 옆바람 효과는 넣지 않았습니다.</li>
+    <li>지구의 울퉁불퉁한 중력 모양(지오이드)은 타원체와 최대 약 100m 차이라서 수천 km 거리에는 영향이 거의 없어 넣지 않았습니다.</li>
+  </ul>
+</section>
+
+<footer>수학 수행평가 「도형의 방정식을 이용한 기상 위험 최소 회피 거리」의 한계(지구 곡률·태풍 이동)를 확장한 탐구입니다.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geographiclib-geodesic@2.2.0/geographiclib-geodesic.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
