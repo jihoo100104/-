@@ -117,3 +117,32 @@ button { cursor: pointer; }
 .hud .gauge em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
 .hud .tailc { color: #6dffa8; font-size: inherit; margin: 0; } .hud .headc { color: #ff7d7d; font-size: inherit; margin: 0; } .hud .crossc { color: #ffd166; font-size: inherit; margin: 0; }
 .scenelegend { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 2px 0; }
+
+/* 왕복 정리 */
+.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endcard[hidden] { display: none; }
+.endinner { width: min(860px, 100%); background: #0e1726; color: #eef2f8; border: 1px solid #2b3754; border-radius: 14px; padding: 16px 18px; }
+.endinner .tend { font-size: 24px; font-weight: 800; margin: 0 0 10px; color: #ffd166; }
+.trip { color: inherit; }
+.tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tbox { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.endinner .tbox { border-color: #2b3754; background: #111b30; }
+.tbox span { font-size: 12px; opacity: 0.75; } .tbox b { font-size: 20px; } .tbox small { font-size: 12px; opacity: 0.8; }
+.trows { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+.trow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 140px; gap: 10px; align-items: center; }
+.tname { display: flex; flex-direction: column; } .tname small, .tval small { font-size: 12px; opacity: 0.75; display: block; }
+.tval { text-align: right; } .tval b { font-size: 18px; }
+.tbbl { display: flex; flex-wrap: wrap; gap: 2px; }
+.bbl { width: 11px; height: 15px; fill: #6b7a90; stroke: #3a4658; stroke-width: 0.8; }
+.bbl path { fill: none; stroke: #2a3546; stroke-width: 1; }
+.bbl.extra { fill: #e5484d; stroke: #8a1f23; }
+.endinner .bbl { fill: #8fa3bf; stroke: #c9d3e3; } .endinner .bbl path { stroke: #4a5a72; } .endinner .bbl.extra { fill: #ff6b6b; stroke: #ffd0d0; }
+.tnote { font-size: 12px; opacity: 0.75; margin: 4px 0; } .extra-t { color: #e5484d; font-weight: 700; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.fcell { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.endinner .fcell { border-color: #2b3754; background: #111b30; }
+.fcell > span { font-size: 12px; opacity: 0.75; } .fcell b { font-size: 18px; } .fcell small { font-size: 12px; opacity: 0.8; }
+.fbar { height: 8px; border-radius: 4px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.fbar i { display: block; height: 100%; background: linear-gradient(90deg, #f6c445, #e5484d); }
+.again { margin-top: 10px; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 10px; background: #ffd166; color: #160b02; border: 0; cursor: pointer; }
+@media (max-width: 700px) { .tgrid, .fgrid { grid-template-columns: 1fr; } .trow { grid-template-columns: 1fr; } .tval { text-align: left; } }

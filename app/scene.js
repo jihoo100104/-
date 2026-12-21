@@ -184,6 +184,7 @@ export function createScene(svgEl, hudEl, env = {}) {
       <span>비행 ${fmt(t)} / ${fmt(profile.total)}</span>
       <span>${latS} · ${lonS} · 고도 순항</span>
       <span>남은 거리 ${Math.round(profile.totalKm - kmDone).toLocaleString('ko-KR')} km</span>
+      ${env.barrels ? `<span>쓴 항공유 ${Math.round(env.barrels(t)).toLocaleString('ko-KR')} 배럴 / 이번 편 ${Math.round(env.barrels(profile.total)).toLocaleString('ko-KR')} 배럴</span>` : ''}
       <span>땅에 대한 속도 <b class="${w > 20 ? 'tailc' : w < -20 ? 'headc' : ''}">${Math.round(g)} km/h</b> = 비행기 속도 ${Math.round(tas)} ${w >= 0 ? '+' : '−'} 바람 ${Math.abs(Math.round(w))}</span>
       <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
       <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>

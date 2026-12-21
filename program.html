@@ -127,6 +127,35 @@ button { cursor: pointer; }
 .hud .tailc { color: #6dffa8; font-size: inherit; margin: 0; } .hud .headc { color: #ff7d7d; font-size: inherit; margin: 0; } .hud .crossc { color: #ffd166; font-size: inherit; margin: 0; }
 .scenelegend { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 2px 0; }
 
+/* 왕복 정리 */
+.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endcard[hidden] { display: none; }
+.endinner { width: min(860px, 100%); background: #0e1726; color: #eef2f8; border: 1px solid #2b3754; border-radius: 14px; padding: 16px 18px; }
+.endinner .tend { font-size: 24px; font-weight: 800; margin: 0 0 10px; color: #ffd166; }
+.trip { color: inherit; }
+.tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tbox { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.endinner .tbox { border-color: #2b3754; background: #111b30; }
+.tbox span { font-size: 12px; opacity: 0.75; } .tbox b { font-size: 20px; } .tbox small { font-size: 12px; opacity: 0.8; }
+.trows { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+.trow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 140px; gap: 10px; align-items: center; }
+.tname { display: flex; flex-direction: column; } .tname small, .tval small { font-size: 12px; opacity: 0.75; display: block; }
+.tval { text-align: right; } .tval b { font-size: 18px; }
+.tbbl { display: flex; flex-wrap: wrap; gap: 2px; }
+.bbl { width: 11px; height: 15px; fill: #6b7a90; stroke: #3a4658; stroke-width: 0.8; }
+.bbl path { fill: none; stroke: #2a3546; stroke-width: 1; }
+.bbl.extra { fill: #e5484d; stroke: #8a1f23; }
+.endinner .bbl { fill: #8fa3bf; stroke: #c9d3e3; } .endinner .bbl path { stroke: #4a5a72; } .endinner .bbl.extra { fill: #ff6b6b; stroke: #ffd0d0; }
+.tnote { font-size: 12px; opacity: 0.75; margin: 4px 0; } .extra-t { color: #e5484d; font-weight: 700; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.fcell { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.endinner .fcell { border-color: #2b3754; background: #111b30; }
+.fcell > span { font-size: 12px; opacity: 0.75; } .fcell b { font-size: 18px; } .fcell small { font-size: 12px; opacity: 0.8; }
+.fbar { height: 8px; border-radius: 4px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.fbar i { display: block; height: 100%; background: linear-gradient(90deg, #f6c445, #e5484d); }
+.again { margin-top: 10px; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 10px; background: #ffd166; color: #160b02; border: 0; cursor: pointer; }
+@media (max-width: 700px) { .tgrid, .fgrid { grid-template-columns: 1fr; } .trow { grid-template-columns: 1fr; } .tval { text-align: left; } }
+
 </style>
 </head>
 <body>
@@ -140,6 +169,7 @@ button { cursor: pointer; }
   <div class="stage">
     <svg id="scene" viewBox="0 0 960 540" aria-label="우주에서 본 지구 위를 날아가는 비행기"></svg>
     <div id="hud" class="hud"></div>
+    <div id="endcard" class="endcard" hidden></div>
   </div>
   <div class="scenectl">
     <button id="play" type="button">일시정지</button>
@@ -147,8 +177,9 @@ button { cursor: pointer; }
     <button id="follow" type="button" disabled>비행기 따라가기</button>
     <label class="check"><input id="showWind" type="checkbox" checked> 바람 보이기</label>
     <span class="seg">
-      <label><input type="radio" name="dir" value="out" checked> 가는 편</label>
-      <label><input type="radio" name="dir" value="back"> 오는 편</label>
+      <label><input type="radio" name="dir" value="round" checked> 왕복</label>
+      <label><input type="radio" name="dir" value="out"> 가는 편만</label>
+      <label><input type="radio" name="dir" value="back"> 오는 편만</label>
     </span>
     <span class="seg">
       <label><input type="radio" name="rmode" value="short" checked> 최단 경로</label>
@@ -264,6 +295,12 @@ button { cursor: pointer; }
     <dl id="time"></dl>
     <p class="note">위 네 줄은 최단 경로를 그대로 왕복한 경우입니다. "가장 빠른 길"은 대권항로를 남북으로 휘게 만든 후보 경로 수백 개의 비행시간을 계산해서 가장 짧은 것을 고른 결과입니다.</p>
   </div>
+</section>
+
+<section class="card">
+  <h2>왕복하면? 시간·항공유·피로도 (현재 노선)</h2>
+  <p class="small muted">같은 노선이라도 바람 때문에 가는 편과 오는 편의 시간이 달라지고, 그만큼 항공유도 달라집니다.</p>
+  <div id="trip" class="trip"></div>
 </section>
 
 <section class="card">
@@ -2053,6 +2090,98 @@ function windOnPlane(u, headingDeg) {
   return { along: u * Math.sin(t), cross: u * Math.cos(t) };
 }
 
+// ===== trip.js =====
+// trip.js — 왕복 비행 정리: 시간, 항공유(배럴), 이산화탄소, 피로도
+//  모두 '대략 이 정도'를 보여 주는 간단한 모델이다.
+
+// 항공유: 보잉 777-300ER은 순항할 때 시간당 약 7~8톤을 쓴다 (무게에 따라 다름) → 7.5톤으로 놓음
+const FUEL = {
+  plane: '보잉 777-300ER',
+  kgPerHour: 7500,
+  kgPerLiter: 0.8,          // 제트 연료 밀도 약 0.8 kg/L
+  litersPerBarrel: 158.987, // 1배럴 = 약 159 L
+  co2PerKg: 3.16,           // 연료 1kg을 태우면 이산화탄소 약 3.16kg (ICAO 기준값)
+};
+const KG_PER_BARREL = FUEL.kgPerLiter * FUEL.litersPerBarrel; // 약 127 kg
+
+const fuelKg = (hours) => hours * FUEL.kgPerHour;
+const barrels = (hours) => fuelKg(hours) / KG_PER_BARREL;
+
+// 시차: 경도 15°마다 1시간 (실제 시간대와는 조금 다를 수 있음)
+//  + 동쪽으로 가면 몸시계를 앞당겨야 함, − 서쪽
+function clockShift(a, b) {
+  let d = b.lon - a.lon;
+  d = ((d + 540) % 360) - 180;
+  return d / 15;
+}
+
+// 피로도 지수 (0~100, 간단한 추정)
+//  비행 1시간마다 4점 + 시차 1시간마다 4점 (동쪽으로 가서 몸시계를 앞당기면 1.5배)
+//  동쪽 여행의 시차 적응이 더 힘들다는 점을 반영
+function fatigue(hours, shift) {
+  const flightPart = hours * 4;
+  const lagPart = Math.abs(shift) * 4 * (shift > 0 ? 1.5 : 1);
+  return { score: Math.min(100, flightPart + lagPart), flightPart, lagPart };
+}
+const fatigueWord = (s) => (s < 40 ? '가벼움' : s < 70 ? '보통' : s < 90 ? '큼' : '매우 큼');
+// 흔히 쓰는 어림: 시차 1시간마다 동쪽은 약 1일, 서쪽은 약 2/3일이면 적응
+const recoveryDays = (shift) => Math.abs(shift) * (shift > 0 ? 1 : 2 / 3);
+
+const tripHm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}시간 ${String(m % 60).padStart(2, '0')}분`; };
+const tripN0 = (x) => Math.round(x).toLocaleString('ko-KR');
+
+// 배럴 아이콘: 한 개 = per 배럴, 마지막 extra개는 더 쓴 몫으로 빨갛게
+const BARREL = (cls) => `<svg class="bbl ${cls}" viewBox="0 0 12 16" aria-hidden="true"><rect x="1" y="1" width="10" height="14" rx="2.5"/><path d="M1 5.5h10M1 10.5h10"/></svg>`;
+function barrelRow(n, per, extraFrom) {
+  const k = Math.round(n / per);
+  let s = '';
+  for (let i = 0; i < k; i++) s += BARREL(i >= extraFrom ? 'extra' : '');
+  return s;
+}
+
+// legs: [{ name, from, to, hours, km }] (가는 편, 오는 편)
+function tripSummary(legs) {
+  const L = legs.map((l) => {
+    const shift = clockShift(l.from, l.to);
+    return { ...l, bbl: barrels(l.hours), kg: fuelKg(l.hours), shift, fat: fatigue(l.hours, shift) };
+  });
+  const [o, b] = L;
+  const total = { hours: o.hours + b.hours, bbl: o.bbl + b.bbl, kg: o.kg + b.kg };
+  const more = o.hours > b.hours ? o : b, less = more === o ? b : o;
+  return { legs: L, total, more, less, diffH: more.hours - less.hours, diffBbl: more.bbl - less.bbl };
+}
+
+function tripHTML(sum, { title = '', button = false } = {}) {
+  const [o, b] = sum.legs;
+  const PER = 25; // 아이콘 하나 = 25배럴
+  const minK = Math.round(Math.min(o.bbl, b.bbl) / PER);
+  const row = (l) => `
+    <div class="trow">
+      <div class="tname"><b>${l.name}</b><small>${tripHm(l.hours)} · ${tripN0(l.km)} km</small></div>
+      <div class="tbbl">${barrelRow(l.bbl, PER, minK)}</div>
+      <div class="tval"><b>${tripN0(l.bbl)}</b> 배럴<small>${(l.kg / 1000).toFixed(1)}톤 · CO₂ ${(l.kg * FUEL.co2PerKg / 1000).toFixed(0)}톤</small></div>
+    </div>`;
+  const fat = (l) => `
+    <div class="fcell">
+      <span>${l.name}</span>
+      <div class="fbar"><i style="width:${l.fat.score}%"></i></div>
+      <b>${Math.round(l.fat.score)}</b> <small>${fatigueWord(l.fat.score)} · 비행 ${Math.round(l.fat.flightPart)} + 시차 ${Math.round(l.fat.lagPart)}</small>
+      <small>시차 약 ${Math.abs(l.shift).toFixed(1)}시간 (${l.shift > 0 ? '몸시계를 앞당김 · 동쪽' : '몸시계를 늦춤 · 서쪽'}) · 적응에 약 ${recoveryDays(l.shift).toFixed(0)}일</small>
+    </div>`;
+  return `
+    ${title ? `<p class="tend">${title}</p>` : ''}
+    <div class="tgrid">
+      <div class="tbox"><span>왕복 비행시간</span><b>${tripHm(sum.total.hours)}</b><small>${sum.more.name}이 ${tripHm(sum.diffH)} 더 김</small></div>
+      <div class="tbox"><span>왕복 항공유</span><b>${tripN0(sum.total.bbl)} 배럴</b><small>${sum.more.name}이 ${tripN0(sum.diffBbl)}배럴 더 씀</small></div>
+      <div class="tbox"><span>왕복 이산화탄소</span><b>${(sum.total.kg * FUEL.co2PerKg / 1000).toFixed(0)}톤</b><small>항공유 ${(sum.total.kg / 1000).toFixed(0)}톤을 태움</small></div>
+    </div>
+    <div class="trows">${row(o)}${row(b)}</div>
+    <p class="tnote">배럴 하나 = 25배럴 · <span class="extra-t">빨간 배럴</span> = 더 오래 걸린 편이 더 쓴 항공유</p>
+    <div class="fgrid">${fat(o)}${fat(b)}</div>
+    <p class="tnote">항공유: ${FUEL.plane} 시간당 약 ${FUEL.kgPerHour / 1000}톤으로 계산 (1배럴 ≈ ${Math.round(KG_PER_BARREL)} kg). 피로도: 비행 1시간마다 4점 + 시차 1시간마다 4점(동쪽으로 가면 1.5배)으로 만든 간단한 지수입니다.</p>
+    ${button ? '<button id="again" type="button" class="again">다시 비행하기</button>' : ''}`;
+}
+
 // ===== scene.js =====
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
 
@@ -2239,6 +2368,7 @@ function createScene(svgEl, hudEl, env = {}) {
       <span>비행 ${fmt(t)} / ${fmt(profile.total)}</span>
       <span>${latS} · ${lonS} · 고도 순항</span>
       <span>남은 거리 ${Math.round(profile.totalKm - kmDone).toLocaleString('ko-KR')} km</span>
+      ${env.barrels ? `<span>쓴 항공유 ${Math.round(env.barrels(t)).toLocaleString('ko-KR')} 배럴 / 이번 편 ${Math.round(env.barrels(profile.total)).toLocaleString('ko-KR')} 배럴</span>` : ''}
       <span>땅에 대한 속도 <b class="${w > 20 ? 'tailc' : w < -20 ? 'headc' : ''}">${Math.round(g)} km/h</b> = 비행기 속도 ${Math.round(tas)} ${w >= 0 ? '+' : '−'} 바람 ${Math.abs(Math.round(w))}</span>
       <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
       <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>
@@ -2251,6 +2381,7 @@ function createScene(svgEl, hudEl, env = {}) {
 
 // ===== app.js =====
 // app.js — 화면 그리기와 입력 처리 (계산은 geo.js)
+
 
 
 
@@ -2279,12 +2410,12 @@ const nowMonth = new Date().getMonth() + 1;
 const state = { showWind: true, closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
-const flight = { dir: 'out', progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
+const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
 // 바람 입자: 세 그림(우주 장면·평면 지도·지구본)이 같은 입자를 함께 쓴다
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -2371,7 +2502,7 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 ['outH', 'outM', 'backH', 'backM', 'taxi'].forEach((id) => $(id).addEventListener('input', updateEstimate));
 
 // 비행 장면 조절
-$('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && flight.progress >= 1) restartFlight(); syncPlay(); });
+$('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
 $('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); });
@@ -2382,16 +2513,39 @@ $('dur').addEventListener('change', (e) => { flight.duration = +e.target.value; 
 $('scrub').addEventListener('input', (e) => { flight.progress = +e.target.value / 1000; drawScene(); });
 document.querySelectorAll('input[name=dir]').forEach((r) => r.addEventListener('change', (e) => { flight.dir = e.target.value; buildProfile(); restartFlight(); }));
 function syncPlay() { $('play').textContent = flight.playing ? '일시정지' : '재생'; }
-function restartFlight() { flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; drawScene(); }
-function buildProfile() {
-  const [a, b] = flight.dir === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN];
-  if (state.routeMode === 'fast') { flight.profile = fastFor(a, b).profile; return; }
+function restartFlight() {
+  flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; flight.ended = false;
+  if (flight.dir === 'round') flight.leg = 'out';
+  $('endcard').hidden = true;
+  buildProfile(); drawScene();
+}
+const legDir = () => (flight.dir === 'round' ? flight.leg : flight.dir);
+function profileFor(a, b) {
+  if (state.routeMode === 'fast') return fastFor(a, b).profile;
   const segKm = state.shape === 'wgs84' ? ellipsoidKm : greatCircleKm;
-  flight.profile = flightProfile(shapePoints(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+  return flightProfile(shapePoints(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+}
+// 왕복 정리 (지금 고른 경로 방식으로)
+function tripNow() {
+  const po = profileFor(ORIGIN, DEST), pb = profileFor(DEST, ORIGIN);
+  return tripSummary([
+    { name: '가는 편', from: ORIGIN, to: DEST, hours: po.total, km: po.totalKm },
+    { name: '오는 편', from: DEST, to: ORIGIN, hours: pb.total, km: pb.totalKm },
+  ]);
+}
+function showEnd() {
+  const el = $('endcard');
+  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true })}</div>`;
+  el.hidden = false;
+  $('again').onclick = () => { restartFlight(); flight.playing = true; syncPlay(); };
+}
+function buildProfile() {
+  const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN];
+  flight.profile = profileFor(a, b);
 }
 function drawScene() {
   if (!flight.profile) return;
-  const label = flight.dir === 'out' ? `${ORIGIN.name} → ${DEST.name}` : `${DEST.name} → ${ORIGIN.name}`;
+  const label = (legDir() === 'out' ? `${ORIGIN.name} → ${DEST.name}` : `${DEST.name} → ${ORIGIN.name}`) + (flight.dir === 'round' ? (flight.leg === 'out' ? ' · 왕복 1/2 가는 편' : ' · 왕복 2/2 오는 편') : '');
   scene.draw(flight.profile, flight.progress, flight.departure, label);
   if (document.activeElement !== $('scrub')) $('scrub').value = Math.round(flight.progress * 1000);
 }
@@ -2597,8 +2751,17 @@ function tick(now) {
   if (state.speed > 0 && now - lastDraw > every) { lastDraw = now; drawTime(); }
   if (flight.playing && flight.profile) {
     if (flight.progress >= 1) {
-      if (!flight.waitUntil) flight.waitUntil = now + 2000; // 도착 후 2초 쉬고 다시 출발
-      else if (now > flight.waitUntil) restartFlight();
+      if (!flight.waitUntil) flight.waitUntil = now + 1500; // 도착 후 잠깐 쉬기
+      else if (now > flight.waitUntil) {
+        if (flight.dir === 'round' && flight.leg === 'out') {
+          // 왕복: 도착하고 2시간 뒤 같은 비행기로 돌아옴
+          const arrive = flight.departure + flight.profile.total * 3600000;
+          flight.leg = 'back'; buildProfile();
+          flight.progress = 0; flight.departure = arrive + 2 * 3600000; flight.waitUntil = 0;
+        } else if (!flight.ended) {
+          flight.ended = true; flight.playing = false; syncPlay(); showEnd();
+        }
+      }
     } else {
       flight.progress = Math.min(1, flight.progress + dt / (flight.duration * 1000));
     }
@@ -2645,6 +2808,8 @@ function update() {
     : `<dt class="fast">영공이 닫혔을 때</dt><dd class="fast"><small>${BLOCKED ? '출발지나 도착지가 닫힌 영공 안에 있어 계산할 수 없습니다.' : '지도 데이터를 불러오는 중입니다.'}</small></dd>`}`}`;
 
   buildProfile();
+  $('trip').innerHTML = tripHTML(tripNow());
+  if (flight.ended) showEnd();
   drawScene();
   drawBudget(d, r);
   drawFlat();

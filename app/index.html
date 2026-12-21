@@ -19,6 +19,7 @@
   <div class="stage">
     <svg id="scene" viewBox="0 0 960 540" aria-label="우주에서 본 지구 위를 날아가는 비행기"></svg>
     <div id="hud" class="hud"></div>
+    <div id="endcard" class="endcard" hidden></div>
   </div>
   <div class="scenectl">
     <button id="play" type="button">일시정지</button>
@@ -26,8 +27,9 @@
     <button id="follow" type="button" disabled>비행기 따라가기</button>
     <label class="check"><input id="showWind" type="checkbox" checked> 바람 보이기</label>
     <span class="seg">
-      <label><input type="radio" name="dir" value="out" checked> 가는 편</label>
-      <label><input type="radio" name="dir" value="back"> 오는 편</label>
+      <label><input type="radio" name="dir" value="round" checked> 왕복</label>
+      <label><input type="radio" name="dir" value="out"> 가는 편만</label>
+      <label><input type="radio" name="dir" value="back"> 오는 편만</label>
     </span>
     <span class="seg">
       <label><input type="radio" name="rmode" value="short" checked> 최단 경로</label>
@@ -143,6 +145,12 @@
     <dl id="time"></dl>
     <p class="note">위 네 줄은 최단 경로를 그대로 왕복한 경우입니다. "가장 빠른 길"은 대권항로를 남북으로 휘게 만든 후보 경로 수백 개의 비행시간을 계산해서 가장 짧은 것을 고른 결과입니다.</p>
   </div>
+</section>
+
+<section class="card">
+  <h2>왕복하면? 시간·항공유·피로도 (현재 노선)</h2>
+  <p class="small muted">같은 노선이라도 바람 때문에 가는 편과 오는 편의 시간이 달라지고, 그만큼 항공유도 달라집니다.</p>
+  <div id="trip" class="trip"></div>
 </section>
 
 <section class="card">

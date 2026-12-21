@@ -7,6 +7,7 @@ import {
 } from './geo.js';
 import { createScene } from './scene.js';
 import { createParticles, windPaths, windLayer } from './wind.js';
+import { tripSummary, tripHTML, barrels } from './trip.js';
 
 const $ = (id) => document.getElementById(id);
 const km = (v) => `${Math.round(v).toLocaleString('ko-KR')} km`;
@@ -32,12 +33,12 @@ const nowMonth = new Date().getMonth() + 1;
 const state = { showWind: true, closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
-const flight = { dir: 'out', progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
+const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
 // 바람 입자: 세 그림(우주 장면·평면 지도·지구본)이 같은 입자를 함께 쓴다
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -124,7 +125,7 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 ['outH', 'outM', 'backH', 'backM', 'taxi'].forEach((id) => $(id).addEventListener('input', updateEstimate));
 
 // 비행 장면 조절
-$('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && flight.progress >= 1) restartFlight(); syncPlay(); });
+$('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
 $('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); });
@@ -135,16 +136,39 @@ $('dur').addEventListener('change', (e) => { flight.duration = +e.target.value; 
 $('scrub').addEventListener('input', (e) => { flight.progress = +e.target.value / 1000; drawScene(); });
 document.querySelectorAll('input[name=dir]').forEach((r) => r.addEventListener('change', (e) => { flight.dir = e.target.value; buildProfile(); restartFlight(); }));
 function syncPlay() { $('play').textContent = flight.playing ? '일시정지' : '재생'; }
-function restartFlight() { flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; drawScene(); }
-function buildProfile() {
-  const [a, b] = flight.dir === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN];
-  if (state.routeMode === 'fast') { flight.profile = fastFor(a, b).profile; return; }
+function restartFlight() {
+  flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; flight.ended = false;
+  if (flight.dir === 'round') flight.leg = 'out';
+  $('endcard').hidden = true;
+  buildProfile(); drawScene();
+}
+const legDir = () => (flight.dir === 'round' ? flight.leg : flight.dir);
+function profileFor(a, b) {
+  if (state.routeMode === 'fast') return fastFor(a, b).profile;
   const segKm = state.shape === 'wgs84' ? ellipsoidKm : greatCircleKm;
-  flight.profile = flightProfile(shapePoints(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+  return flightProfile(shapePoints(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+}
+// 왕복 정리 (지금 고른 경로 방식으로)
+function tripNow() {
+  const po = profileFor(ORIGIN, DEST), pb = profileFor(DEST, ORIGIN);
+  return tripSummary([
+    { name: '가는 편', from: ORIGIN, to: DEST, hours: po.total, km: po.totalKm },
+    { name: '오는 편', from: DEST, to: ORIGIN, hours: pb.total, km: pb.totalKm },
+  ]);
+}
+function showEnd() {
+  const el = $('endcard');
+  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true })}</div>`;
+  el.hidden = false;
+  $('again').onclick = () => { restartFlight(); flight.playing = true; syncPlay(); };
+}
+function buildProfile() {
+  const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN];
+  flight.profile = profileFor(a, b);
 }
 function drawScene() {
   if (!flight.profile) return;
-  const label = flight.dir === 'out' ? `${ORIGIN.name} → ${DEST.name}` : `${DEST.name} → ${ORIGIN.name}`;
+  const label = (legDir() === 'out' ? `${ORIGIN.name} → ${DEST.name}` : `${DEST.name} → ${ORIGIN.name}`) + (flight.dir === 'round' ? (flight.leg === 'out' ? ' · 왕복 1/2 가는 편' : ' · 왕복 2/2 오는 편') : '');
   scene.draw(flight.profile, flight.progress, flight.departure, label);
   if (document.activeElement !== $('scrub')) $('scrub').value = Math.round(flight.progress * 1000);
 }
@@ -350,8 +374,17 @@ function tick(now) {
   if (state.speed > 0 && now - lastDraw > every) { lastDraw = now; drawTime(); }
   if (flight.playing && flight.profile) {
     if (flight.progress >= 1) {
-      if (!flight.waitUntil) flight.waitUntil = now + 2000; // 도착 후 2초 쉬고 다시 출발
-      else if (now > flight.waitUntil) restartFlight();
+      if (!flight.waitUntil) flight.waitUntil = now + 1500; // 도착 후 잠깐 쉬기
+      else if (now > flight.waitUntil) {
+        if (flight.dir === 'round' && flight.leg === 'out') {
+          // 왕복: 도착하고 2시간 뒤 같은 비행기로 돌아옴
+          const arrive = flight.departure + flight.profile.total * 3600000;
+          flight.leg = 'back'; buildProfile();
+          flight.progress = 0; flight.departure = arrive + 2 * 3600000; flight.waitUntil = 0;
+        } else if (!flight.ended) {
+          flight.ended = true; flight.playing = false; syncPlay(); showEnd();
+        }
+      }
     } else {
       flight.progress = Math.min(1, flight.progress + dt / (flight.duration * 1000));
     }
@@ -398,6 +431,8 @@ function update() {
     : `<dt class="fast">영공이 닫혔을 때</dt><dd class="fast"><small>${BLOCKED ? '출발지나 도착지가 닫힌 영공 안에 있어 계산할 수 없습니다.' : '지도 데이터를 불러오는 중입니다.'}</small></dd>`}`}`;
 
   buildProfile();
+  $('trip').innerHTML = tripHTML(tripNow());
+  if (flight.ended) showEnd();
   drawScene();
   drawBudget(d, r);
   drawFlat();
