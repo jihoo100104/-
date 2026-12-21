@@ -67,6 +67,11 @@
     <label class="check zone"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 <span class="muted">2022년 전쟁 이후 · 유럽·미국 항공사 금지, 우크라이나는 모든 민간기 금지</span></label>
     <label class="check zone"><input id="closedME" type="checkbox"> 이란·이라크·시리아·레바논 <span class="muted">2026년 중동 전쟁 · 유럽항공안전청(EASA) 경보</span></label>
     <label class="check zone"><input id="closedEtc" type="checkbox"> 예멘·수단·리비아·아프가니스탄 <span class="muted">오래된 분쟁 지역 · EASA 경보</span></label>
+    <div class="tybox">
+      <label class="tyrow"><b>실제 태풍 불러오기</b> <select id="tyPick"></select></label>
+      <label id="tyTimeRow" class="tyrow" hidden>태풍의 어느 순간을 지금 출발 시각에 맞출까? <input id="tyTime" type="range" min="0" max="100" step="1"></label>
+      <p id="tyInfo" class="small"></p>
+    </div>
     <p id="closedNote" class="small muted">지도 데이터를 불러오는 중입니다…</p>
     <p id="closedHint" class="small closedhint"></p>
   </div>
@@ -124,7 +129,7 @@
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, <span class="violet">보라 점선</span>: 닫은 하늘을 피하지 않을 때의 길(비교용), 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, <span class="violet">보라 점선</span>: 닫은 하늘을 피하지 않을 때의 길(비교용), <span class="violet">보라 원</span>: 태풍의 폭풍 반경(옅은 보라 = 왕복하는 동안 태풍이 지나갈 자리), 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">
