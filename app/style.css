@@ -158,3 +158,4 @@ button { cursor: pointer; }
 .dtable th, .dtable td { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(127, 127, 127, 0.25); }
 .dtable th:first-child, .dtable td:first-child { text-align: left; }
 .dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }
+.zonetitle { margin: 0 0 4px; font-weight: 700; } .closedbox .zone { display: block; margin: 3px 0; font-size: 15px; } .closedbox .zone .muted { font-size: 12px; margin-left: 4px; }

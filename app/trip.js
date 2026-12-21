@@ -58,7 +58,7 @@ export function tripSummary(legs) {
   return { legs: L, total, more, less, diffH: more.hours - less.hours, diffBbl: more.bbl - less.bbl };
 }
 
-export function tripHTML(sum, { title = '', button = false, compare = null } = {}) {
+export function tripHTML(sum, { title = '', button = false, compare = null, compareLabel = '' } = {}) {
   const [o, b] = sum.legs;
   const PER = 25; // 아이콘 하나 = 25배럴
   const minK = Math.round(Math.min(o.bbl, b.bbl) / PER);
@@ -77,7 +77,7 @@ export function tripHTML(sum, { title = '', button = false, compare = null } = {
     </div>`;
   return `
     ${title ? `<p class="tend">${title}</p>` : ''}
-    ${compare ? detourHTML(compare, sum) : ''}
+    ${compare ? detourHTML(compare, sum, compareLabel) : ''}
     <div class="tgrid">
       <div class="tbox"><span>왕복 비행시간</span><b>${tripHm(sum.total.hours)}</b><small>${sum.more.name}이 ${tripHm(sum.diffH)} 더 김</small></div>
       <div class="tbox"><span>왕복 항공유</span><b>${tripN0(sum.total.bbl)} 배럴</b><small>${sum.more.name}이 ${tripN0(sum.diffBbl)}배럴 더 씀</small></div>
@@ -91,7 +91,7 @@ export function tripHTML(sum, { title = '', button = false, compare = null } = {
 }
 
 // 영공 우회 전(열림)과 후(닫힘) 비교
-function detourHTML(before, after) {
+function detourHTML(before, after, label = '') {
   const co2 = (kg) => (kg * FUEL.co2PerKg) / 1000;
   const sign = (x, f) => (x >= 0 ? '+' : '−') + f(Math.abs(x));
   const rows = [0, 1].map((i) => {
@@ -103,15 +103,15 @@ function detourHTML(before, after) {
   const PER = 25, nb = Math.round(before.total.bbl / PER);
   return `
     <div class="detour">
-      <p class="dtitle">러시아 영공을 피해 돌아가면 (우회 전 → 우회 후)</p>
+      <p class="dtitle">닫힌 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
       <div class="tgrid">
         <div class="tbox dbox"><span>늘어난 왕복 시간</span><b>${sign(dH, tripHm)}</b><small>${tripHm(before.total.hours)} → ${tripHm(after.total.hours)}</small></div>
         <div class="tbox dbox"><span>더 쓴 항공유</span><b>${sign(dB, tripN0)} 배럴</b><small>${tripN0(before.total.bbl)} → ${tripN0(after.total.bbl)} 배럴 (${(dKg / 1000).toFixed(1)}톤)</small></div>
         <div class="tbox dbox"><span>더 나온 이산화탄소</span><b>${sign(co2(dKg), (x) => x.toFixed(0))}톤</b><small>왕복 한 번마다</small></div>
       </div>
       <div class="trows">
-        <div class="trow"><div class="tname"><b>우회 전</b><small>영공 열림 (2022년 이전)</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
-        <div class="trow"><div class="tname"><b>우회 후</b><small>영공 닫힘 (지금)</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 전</b><small>하늘이 모두 열려 있을 때</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 후</b><small>닫힌 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
       </div>
       <table class="dtable"><tr><th>편</th><th>비행시간</th><th>늘어남</th><th>항공유 (배럴)</th><th>늘어남</th><th>CO₂</th></tr>${rows}</table>
       <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 닫힌 하늘을 피해 돌아가느라 더 쓴 항공유</p>

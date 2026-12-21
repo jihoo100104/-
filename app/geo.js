@@ -257,25 +257,39 @@ const NLAT = Math.round((LAT1 - LAT0) / STEP) + 1, NLON = Math.round(360 / STEP)
 const idx = (i, j) => i * NLON + (((j % NLON) + NLON) % NLON);
 const node = (k) => ({ lat: LAT0 + Math.floor(k / NLON) * STEP, lon: -180 + (k % NLON) * STEP });
 
-// contains(lon, lat) → true면 금지. 격자 한 칸 둘레까지 막아서 경계에 붙어 가지 않게 함
-export function makeBlocked(contains) {
-  const raw = new Uint8Array(NLAT * NLON);
-  for (let k = 0; k < raw.length; k++) { const p = node(k); raw[k] = contains(p.lon, p.lat) ? 1 : 0; }
-  const grid = new Uint8Array(raw.length);
-  for (let i = 0; i < NLAT; i++) for (let j = 0; j < NLON; j++) {
-    let b = 0;
-    for (let di = -1; di <= 1 && !b; di++) for (let dj = -1; dj <= 1 && !b; dj++) {
-      const ii = i + di; if (ii < 0 || ii >= NLAT) continue;
-      b = raw[idx(ii, j + dj)];
+// 금지 구역을 0.5° 간격의 촘촘한 격자로도 기록한다 (좁은 통로를 놓치지 않으려고)
+const FSTEP = 0.5, FNLAT = Math.round((LAT1 - LAT0) / FSTEP) + 1, FNLON = Math.round(360 / FSTEP);
+export function fineMask(contains) {
+  const m = new Uint8Array(FNLAT * FNLON);
+  for (let i = 0; i < FNLAT; i++) for (let j = 0; j < FNLON; j++) m[i * FNLON + j] = contains(-180 + j * FSTEP, LAT0 + i * FSTEP) ? 1 : 0;
+  return m;
+}
+// contains(lon, lat) → true면 금지. 촘촘한 격자 한 칸(약 50km)만큼 둘레를 더 막아서 경계에 바짝 붙어 가지 않게 함
+export function makeBlocked(contains, raw = fineMask(contains)) {
+  const F = new Uint8Array(raw.length);
+  for (let i = 0; i < FNLAT; i++) for (let j = 0; j < FNLON; j++) {
+    let v = 0;
+    for (let di = -1; di <= 1 && !v; di++) for (let dj = -1; dj <= 1 && !v; dj++) {
+      const ii = i + di; if (ii < 0 || ii >= FNLAT) continue;
+      v = raw[ii * FNLON + (((j + dj) % FNLON) + FNLON) % FNLON];
     }
-    grid[idx(i, j)] = b;
+    F[i * FNLON + j] = v;
   }
   const at = (lat, lon) => {
-    const i = Math.round((lat - LAT0) / STEP), j = Math.round((lon + 180) / STEP);
-    if (i < 0 || i >= NLAT) return false;
-    return raw[idx(i, j)] === 1;
+    const i = Math.round((lat - LAT0) / FSTEP); if (i < 0 || i >= FNLAT) return false;
+    const j = ((Math.round((lon + 180) / FSTEP) % FNLON) + FNLON) % FNLON;
+    return F[i * FNLON + j] === 1;
   };
-  return { grid, at, contains };
+  const grid = new Uint8Array(NLAT * NLON);
+  for (let k = 0; k < grid.length; k++) { const p = node(k); grid[k] = at(p.lat, p.lon) ? 1 : 0; }
+  // 격자의 두 점을 잇는 짧은 선이 금지 구역을 스치는지 0.25° 간격으로 확인
+  const edgeFree = (p, q) => {
+    let dl = q.lon - p.lon; if (dl > 180) dl -= 360; else if (dl < -180) dl += 360;
+    const n = Math.ceil(Math.max(Math.abs(q.lat - p.lat), Math.abs(dl)) / 0.25);
+    for (let s = 1; s < n; s++) if (at(p.lat + ((q.lat - p.lat) * s) / n, p.lon + (dl * s) / n)) return false;
+    return true;
+  };
+  return { grid, at, contains, edgeFree };
 }
 
 function segFree(a, b, blocked) {
@@ -322,7 +336,7 @@ export function avoidRoute(a, b, tas, windAt, factor, blocked) {
     else {
       const i = Math.floor(k / NLON), j = k % NLON;
       nbrs = [];
-      for (const [di, dj] of MOVES) { const ii = i + di; if (ii < 0 || ii >= NLAT) continue; const kk = idx(ii, j + dj); if (!blocked.grid[kk]) nbrs.push(kk); }
+      for (const [di, dj] of MOVES) { const ii = i + di; if (ii < 0 || ii >= NLAT) continue; const kk = idx(ii, j + dj); if (!blocked.grid[kk] && (!blocked.edgeFree || blocked.edgeFree(p, node(kk)))) nbrs.push(kk); }
       if (goalNear.has(k)) nbrs.push(GOAL);
     }
     for (const kk of nbrs) {

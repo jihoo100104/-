@@ -167,6 +167,7 @@ button { cursor: pointer; }
 .dtable th, .dtable td { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(127, 127, 127, 0.25); }
 .dtable th:first-child, .dtable td:first-child { text-align: left; }
 .dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }
+.zonetitle { margin: 0 0 4px; font-weight: 700; } .closedbox .zone { display: block; margin: 3px 0; font-size: 15px; } .closedbox .zone .muted { font-size: 12px; margin-left: 4px; }
 
 </style>
 </head>
@@ -224,7 +225,10 @@ button { cursor: pointer; }
     <p class="small muted">칸을 누르면 나라별(가나다순) 공항 목록이 열리고, 글자를 치면 바로 검색됩니다 (한국어·영어 도시 이름, 나라, 3글자 코드) · 전 세계 대형 공항 1,147곳 (OurAirports 자료)</p>
   </div>
   <div class="closedbox">
-    <label class="check big"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 영공 닫힘 <span class="muted">(2022년 이후 많은 항공사가 피해 가는 하늘)</span></label>
+    <p class="big zonetitle">지나가기 어려운 하늘 닫기 <span class="muted">(2026년 12월 기준 · 나라 전체로 단순화)</span></p>
+    <label class="check zone"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 <span class="muted">2022년 전쟁 이후 · 유럽·미국 항공사 금지, 우크라이나는 모든 민간기 금지</span></label>
+    <label class="check zone"><input id="closedME" type="checkbox"> 이란·이라크·시리아·레바논 <span class="muted">2026년 중동 전쟁 · 유럽항공안전청(EASA) 경보</span></label>
+    <label class="check zone"><input id="closedEtc" type="checkbox"> 예멘·수단·리비아·아프가니스탄 <span class="muted">오래된 분쟁 지역 · EASA 경보</span></label>
     <p id="closedNote" class="small muted">지도 데이터를 불러오는 중입니다…</p>
     <p id="closedHint" class="small closedhint"></p>
   </div>
@@ -282,7 +286,7 @@ button { cursor: pointer; }
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫힌 영공, 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">
@@ -767,25 +771,39 @@ const NLAT = Math.round((LAT1 - LAT0) / STEP) + 1, NLON = Math.round(360 / STEP)
 const idx = (i, j) => i * NLON + (((j % NLON) + NLON) % NLON);
 const node = (k) => ({ lat: LAT0 + Math.floor(k / NLON) * STEP, lon: -180 + (k % NLON) * STEP });
 
-// contains(lon, lat) → true면 금지. 격자 한 칸 둘레까지 막아서 경계에 붙어 가지 않게 함
-function makeBlocked(contains) {
-  const raw = new Uint8Array(NLAT * NLON);
-  for (let k = 0; k < raw.length; k++) { const p = node(k); raw[k] = contains(p.lon, p.lat) ? 1 : 0; }
-  const grid = new Uint8Array(raw.length);
-  for (let i = 0; i < NLAT; i++) for (let j = 0; j < NLON; j++) {
-    let b = 0;
-    for (let di = -1; di <= 1 && !b; di++) for (let dj = -1; dj <= 1 && !b; dj++) {
-      const ii = i + di; if (ii < 0 || ii >= NLAT) continue;
-      b = raw[idx(ii, j + dj)];
+// 금지 구역을 0.5° 간격의 촘촘한 격자로도 기록한다 (좁은 통로를 놓치지 않으려고)
+const FSTEP = 0.5, FNLAT = Math.round((LAT1 - LAT0) / FSTEP) + 1, FNLON = Math.round(360 / FSTEP);
+function fineMask(contains) {
+  const m = new Uint8Array(FNLAT * FNLON);
+  for (let i = 0; i < FNLAT; i++) for (let j = 0; j < FNLON; j++) m[i * FNLON + j] = contains(-180 + j * FSTEP, LAT0 + i * FSTEP) ? 1 : 0;
+  return m;
+}
+// contains(lon, lat) → true면 금지. 촘촘한 격자 한 칸(약 50km)만큼 둘레를 더 막아서 경계에 바짝 붙어 가지 않게 함
+function makeBlocked(contains, raw = fineMask(contains)) {
+  const F = new Uint8Array(raw.length);
+  for (let i = 0; i < FNLAT; i++) for (let j = 0; j < FNLON; j++) {
+    let v = 0;
+    for (let di = -1; di <= 1 && !v; di++) for (let dj = -1; dj <= 1 && !v; dj++) {
+      const ii = i + di; if (ii < 0 || ii >= FNLAT) continue;
+      v = raw[ii * FNLON + (((j + dj) % FNLON) + FNLON) % FNLON];
     }
-    grid[idx(i, j)] = b;
+    F[i * FNLON + j] = v;
   }
   const at = (lat, lon) => {
-    const i = Math.round((lat - LAT0) / STEP), j = Math.round((lon + 180) / STEP);
-    if (i < 0 || i >= NLAT) return false;
-    return raw[idx(i, j)] === 1;
+    const i = Math.round((lat - LAT0) / FSTEP); if (i < 0 || i >= FNLAT) return false;
+    const j = ((Math.round((lon + 180) / FSTEP) % FNLON) + FNLON) % FNLON;
+    return F[i * FNLON + j] === 1;
   };
-  return { grid, at, contains };
+  const grid = new Uint8Array(NLAT * NLON);
+  for (let k = 0; k < grid.length; k++) { const p = node(k); grid[k] = at(p.lat, p.lon) ? 1 : 0; }
+  // 격자의 두 점을 잇는 짧은 선이 금지 구역을 스치는지 0.25° 간격으로 확인
+  const edgeFree = (p, q) => {
+    let dl = q.lon - p.lon; if (dl > 180) dl -= 360; else if (dl < -180) dl += 360;
+    const n = Math.ceil(Math.max(Math.abs(q.lat - p.lat), Math.abs(dl)) / 0.25);
+    for (let s = 1; s < n; s++) if (at(p.lat + ((q.lat - p.lat) * s) / n, p.lon + (dl * s) / n)) return false;
+    return true;
+  };
+  return { grid, at, contains, edgeFree };
 }
 
 function segFree(a, b, blocked) {
@@ -832,7 +850,7 @@ function avoidRoute(a, b, tas, windAt, factor, blocked) {
     else {
       const i = Math.floor(k / NLON), j = k % NLON;
       nbrs = [];
-      for (const [di, dj] of MOVES) { const ii = i + di; if (ii < 0 || ii >= NLAT) continue; const kk = idx(ii, j + dj); if (!blocked.grid[kk]) nbrs.push(kk); }
+      for (const [di, dj] of MOVES) { const ii = i + di; if (ii < 0 || ii >= NLAT) continue; const kk = idx(ii, j + dj); if (!blocked.grid[kk] && (!blocked.edgeFree || blocked.edgeFree(p, node(kk)))) nbrs.push(kk); }
       if (goalNear.has(k)) nbrs.push(GOAL);
     }
     for (const kk of nbrs) {
@@ -2164,7 +2182,7 @@ function tripSummary(legs) {
   return { legs: L, total, more, less, diffH: more.hours - less.hours, diffBbl: more.bbl - less.bbl };
 }
 
-function tripHTML(sum, { title = '', button = false, compare = null } = {}) {
+function tripHTML(sum, { title = '', button = false, compare = null, compareLabel = '' } = {}) {
   const [o, b] = sum.legs;
   const PER = 25; // 아이콘 하나 = 25배럴
   const minK = Math.round(Math.min(o.bbl, b.bbl) / PER);
@@ -2183,7 +2201,7 @@ function tripHTML(sum, { title = '', button = false, compare = null } = {}) {
     </div>`;
   return `
     ${title ? `<p class="tend">${title}</p>` : ''}
-    ${compare ? detourHTML(compare, sum) : ''}
+    ${compare ? detourHTML(compare, sum, compareLabel) : ''}
     <div class="tgrid">
       <div class="tbox"><span>왕복 비행시간</span><b>${tripHm(sum.total.hours)}</b><small>${sum.more.name}이 ${tripHm(sum.diffH)} 더 김</small></div>
       <div class="tbox"><span>왕복 항공유</span><b>${tripN0(sum.total.bbl)} 배럴</b><small>${sum.more.name}이 ${tripN0(sum.diffBbl)}배럴 더 씀</small></div>
@@ -2197,7 +2215,7 @@ function tripHTML(sum, { title = '', button = false, compare = null } = {}) {
 }
 
 // 영공 우회 전(열림)과 후(닫힘) 비교
-function detourHTML(before, after) {
+function detourHTML(before, after, label = '') {
   const co2 = (kg) => (kg * FUEL.co2PerKg) / 1000;
   const sign = (x, f) => (x >= 0 ? '+' : '−') + f(Math.abs(x));
   const rows = [0, 1].map((i) => {
@@ -2209,15 +2227,15 @@ function detourHTML(before, after) {
   const PER = 25, nb = Math.round(before.total.bbl / PER);
   return `
     <div class="detour">
-      <p class="dtitle">러시아 영공을 피해 돌아가면 (우회 전 → 우회 후)</p>
+      <p class="dtitle">닫힌 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
       <div class="tgrid">
         <div class="tbox dbox"><span>늘어난 왕복 시간</span><b>${sign(dH, tripHm)}</b><small>${tripHm(before.total.hours)} → ${tripHm(after.total.hours)}</small></div>
         <div class="tbox dbox"><span>더 쓴 항공유</span><b>${sign(dB, tripN0)} 배럴</b><small>${tripN0(before.total.bbl)} → ${tripN0(after.total.bbl)} 배럴 (${(dKg / 1000).toFixed(1)}톤)</small></div>
         <div class="tbox dbox"><span>더 나온 이산화탄소</span><b>${sign(co2(dKg), (x) => x.toFixed(0))}톤</b><small>왕복 한 번마다</small></div>
       </div>
       <div class="trows">
-        <div class="trow"><div class="tname"><b>우회 전</b><small>영공 열림 (2022년 이전)</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
-        <div class="trow"><div class="tname"><b>우회 후</b><small>영공 닫힘 (지금)</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 전</b><small>하늘이 모두 열려 있을 때</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 후</b><small>닫힌 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
       </div>
       <table class="dtable"><tr><th>편</th><th>비행시간</th><th>늘어남</th><th>항공유 (배럴)</th><th>늘어남</th><th>CO₂</th></tr>${rows}</table>
       <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 닫힌 하늘을 피해 돌아가느라 더 쓴 항공유</p>
@@ -2451,7 +2469,7 @@ const apLabel = (a) => `${a.name} (${a.code}) · ${countryName(a.cc)}`;
 const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'HEL', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
 
 const nowMonth = new Date().getMonth() + 1;
-const state = { showWind: true, closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
+const state = { showWind: true, closed: false, zones: { ru: false, me: false, etc: false }, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
 const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
@@ -2549,7 +2567,9 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 $('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
-$('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); restartFlight(); });
+for (const [id, z] of [['closed', 'ru'], ['closedME', 'me'], ['closedEtc', 'etc']]) {
+  $(id).addEventListener('change', (e) => { state.zones[z] = e.target.checked; applyZones(); update(); restartFlight(); });
+}
 $('showWind').addEventListener('change', (e) => { state.showWind = e.target.checked; drawFlat(); drawGlobe(); drawScene(); });
 document.querySelectorAll('input[name=rmode]').forEach((r) => r.addEventListener('change', (e) => { state.routeMode = e.target.value; buildProfile(); restartFlight(); }));
 scene.onModeChange((m) => { $('follow').disabled = m === 'follow'; });
@@ -2581,7 +2601,7 @@ function tripNow(closed = state.closed) {
 function tripOpts() {
   if (!(state.closed && BLOCKED)) return {};
   const before = tripNow(false), after = tripNow(true);
-  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before } : {};
+  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before, compareLabel: zoneNames().join(', ') } : {};
 }
 function showEnd() {
   const el = $('endcard');
@@ -2629,10 +2649,41 @@ function openFor(a, b) {
   return fastCache.get(key);
 }
 // 닫힌 영공
-let CLOSED_FEATURES = null, BLOCKED = null;
+let CLOSED_FEATURES = null, BLOCKED = null, ZONE_KEY = '', ZONE_FEATS = null;
+// 실제로 지나가기 어려운 하늘 (2026년 12월 기준, 나라 전체로 단순화)
+const ZONES = {
+  ru: { name: '러시아·우크라이나·벨라루스', ids: ['643', '804', '112'] },
+  me: { name: '이란·이라크·시리아·레바논', ids: ['364', '368', '760', '422'] },
+  etc: { name: '예멘·수단·리비아·아프가니스탄', ids: ['887', '729', '434', '004'] },
+};
+const BLOCKED_CACHE = new Map(), MASK_CACHE = new Map();
+const zoneNames = () => Object.keys(ZONES).filter((z) => state.zones[z]).map((z) => ZONES[z].name);
+function applyZones() {
+  const on = Object.keys(ZONES).filter((z) => state.zones[z]);
+  state.closed = on.length > 0;
+  ZONE_KEY = on.join('+');
+  if (!ZONE_FEATS) { BLOCKED = null; CLOSED_FEATURES = null; return; }
+  const feats = on.flatMap((z) => ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean));
+  CLOSED_FEATURES = { type: 'FeatureCollection', features: feats.map((f) => f.feature) };
+  if (!on.length) { BLOCKED = null; return; }
+  if (!BLOCKED_CACHE.has(ZONE_KEY)) {
+    // 나라를 감싸는 네모(경계 상자) 밖이면 바로 '아님'으로 처리해서 빠르게
+    const insideOf = (fs) => (lon, lat) => fs.some((f) => lat >= f.b[0][1] && lat <= f.b[1][1]
+      && (f.b[0][0] <= f.b[1][0] ? lon >= f.b[0][0] && lon <= f.b[1][0] : lon >= f.b[0][0] || lon <= f.b[1][0])
+      && d3.geoContains(f.feature, [lon, lat]));
+    // 묶음마다 촘촘한 격자를 한 번만 만들고, 켠 묶음끼리 합침
+    const masks = on.map((z) => {
+      if (!MASK_CACHE.has(z)) MASK_CACHE.set(z, fineMask(insideOf(ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean))));
+      return MASK_CACHE.get(z);
+    });
+    const union = masks[0].slice(); for (const m of masks.slice(1)) for (let i = 0; i < union.length; i++) union[i] |= m[i];
+    BLOCKED_CACHE.set(ZONE_KEY, makeBlocked(insideOf(feats), union));
+  }
+  BLOCKED = BLOCKED_CACHE.get(ZONE_KEY);
+}
 function closedFor(a, b) {
   if (!BLOCKED) return null;
-  const key = ['closed', a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
+  const key = ['closed', ZONE_KEY, a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
   if (!fastCache.has(key)) {
     // 영공이 열려 있을 때의 가장 빠른 길이 닫힌 하늘을 지나지 않으면 그 길을 그대로 쓴다
     const open = openFor(a, b);
@@ -2649,7 +2700,7 @@ const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lo
 function shortPts(a, b, n = 200, closed = state.closed) {
   const pts = shapePoints(a, b, n);
   if (!(closed && BLOCKED)) return pts;
-  const key = ['short', a.code, b.code, state.alt, state.tas].join('|');
+  const key = ['short', ZONE_KEY, a.code, b.code, state.alt, state.tas].join('|');
   if (!fastCache.has(key)) {
     fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
   }
@@ -2874,9 +2925,11 @@ function update() {
 
   if (BLOCKED) {
     const hit = crosses(shapePoints(ORIGIN, DEST, 120)) || crosses(openFor(ORIGIN, DEST).points) || crosses(openFor(DEST, ORIGIN).points);
+    const inZone = [ORIGIN, DEST].find((a) => state.closed && BLOCKED.contains(lonN(a.lon), a.lat));
     $('closedHint').innerHTML = !state.closed ? ''
-      : hit ? `<b class="rose">이 노선은 닫힌 하늘을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
-      : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 유럽 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button>`;
+      : inZone ? `<b class="rose">${inZone.name} 공항이 닫힌 하늘 안에 있어서 우회 경로를 계산할 수 없습니다.</b>`
+      : hit ? `<b class="rose">이 노선은 닫힌 하늘(${zoneNames().join(', ')})을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
+      : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 이런 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button> <button type="button" data-to="IST">이스탄불</button> <button type="button" data-to="DXB">두바이</button>`;
     $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
   }
   buildProfile();
@@ -3018,12 +3071,13 @@ Promise.resolve(LAND_TOPO)
   .catch(() => { /* 지도 데이터를 못 받아도 계산은 그대로 동작 */ });
 Promise.resolve(COUNTRIES_TOPO)
   .then((topo) => {
-    const feats = topojson.feature(topo, topo.objects.countries).features.filter((f) => ['643', '804', '112'].includes(String(f.id)));
-    CLOSED_FEATURES = { type: 'FeatureCollection', features: feats };
+    const want = new Set(Object.values(ZONES).flatMap((z) => z.ids));
+    ZONE_FEATS = new Map(topojson.feature(topo, topo.objects.countries).features
+      .filter((f) => want.has(String(f.id))).map((f) => [String(f.id), { feature: f, b: d3.geoBounds(f) }]));
     $('closedNote').textContent = '닫힌 하늘을 격자로 나누는 중입니다…';
     setTimeout(() => {
-      BLOCKED = makeBlocked((lon, lat) => feats.some((f) => d3.geoContains(f, [lon, lat])));
-      $('closedNote').textContent = '체크하면 붉은 구역(러시아·우크라이나·벨라루스)을 지나지 않는 길 중에서 바람까지 고려해 가장 빠른 길을 찾습니다. 체크를 끄면 영공이 열려 있던 2022년 이전과 같습니다.';
+      applyZones();
+      $('closedNote').textContent = '체크한 붉은 구역을 지나지 않는 길 중에서 가장 짧은 길과, 바람까지 고려한 가장 빠른 길을 찾습니다. 모두 끄면 하늘이 모두 열려 있다고 보고 계산합니다.';
       fastCache.clear(); update();
     }, 30);
   })

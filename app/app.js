@@ -3,7 +3,7 @@ import { AIRPORTS } from './airports.js';
 import {
   greatCircleKm, greatCirclePoints, mapStraightKm, mapStraightPoints,
   ellipsoidKm, ellipsoidPoints, altitudeFactor, sunAt, spaceView, rotationSpeedKmh, EARTH,
-  flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute, makeBlocked, avoidRoute,
+  flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute, makeBlocked, fineMask, avoidRoute,
 } from './geo.js';
 import { createScene } from './scene.js';
 import { createParticles, windPaths, windLayer } from './wind.js';
@@ -30,7 +30,7 @@ const apLabel = (a) => `${a.name} (${a.code}) · ${countryName(a.cc)}`;
 const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'HEL', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
 
 const nowMonth = new Date().getMonth() + 1;
-const state = { showWind: true, closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
+const state = { showWind: true, closed: false, zones: { ru: false, me: false, etc: false }, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
 const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
@@ -128,7 +128,9 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 $('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
-$('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); restartFlight(); });
+for (const [id, z] of [['closed', 'ru'], ['closedME', 'me'], ['closedEtc', 'etc']]) {
+  $(id).addEventListener('change', (e) => { state.zones[z] = e.target.checked; applyZones(); update(); restartFlight(); });
+}
 $('showWind').addEventListener('change', (e) => { state.showWind = e.target.checked; drawFlat(); drawGlobe(); drawScene(); });
 document.querySelectorAll('input[name=rmode]').forEach((r) => r.addEventListener('change', (e) => { state.routeMode = e.target.value; buildProfile(); restartFlight(); }));
 scene.onModeChange((m) => { $('follow').disabled = m === 'follow'; });
@@ -160,7 +162,7 @@ function tripNow(closed = state.closed) {
 function tripOpts() {
   if (!(state.closed && BLOCKED)) return {};
   const before = tripNow(false), after = tripNow(true);
-  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before } : {};
+  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before, compareLabel: zoneNames().join(', ') } : {};
 }
 function showEnd() {
   const el = $('endcard');
@@ -208,10 +210,41 @@ function openFor(a, b) {
   return fastCache.get(key);
 }
 // 닫힌 영공
-let CLOSED_FEATURES = null, BLOCKED = null;
+let CLOSED_FEATURES = null, BLOCKED = null, ZONE_KEY = '', ZONE_FEATS = null;
+// 실제로 지나가기 어려운 하늘 (2026년 12월 기준, 나라 전체로 단순화)
+const ZONES = {
+  ru: { name: '러시아·우크라이나·벨라루스', ids: ['643', '804', '112'] },
+  me: { name: '이란·이라크·시리아·레바논', ids: ['364', '368', '760', '422'] },
+  etc: { name: '예멘·수단·리비아·아프가니스탄', ids: ['887', '729', '434', '004'] },
+};
+const BLOCKED_CACHE = new Map(), MASK_CACHE = new Map();
+const zoneNames = () => Object.keys(ZONES).filter((z) => state.zones[z]).map((z) => ZONES[z].name);
+function applyZones() {
+  const on = Object.keys(ZONES).filter((z) => state.zones[z]);
+  state.closed = on.length > 0;
+  ZONE_KEY = on.join('+');
+  if (!ZONE_FEATS) { BLOCKED = null; CLOSED_FEATURES = null; return; }
+  const feats = on.flatMap((z) => ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean));
+  CLOSED_FEATURES = { type: 'FeatureCollection', features: feats.map((f) => f.feature) };
+  if (!on.length) { BLOCKED = null; return; }
+  if (!BLOCKED_CACHE.has(ZONE_KEY)) {
+    // 나라를 감싸는 네모(경계 상자) 밖이면 바로 '아님'으로 처리해서 빠르게
+    const insideOf = (fs) => (lon, lat) => fs.some((f) => lat >= f.b[0][1] && lat <= f.b[1][1]
+      && (f.b[0][0] <= f.b[1][0] ? lon >= f.b[0][0] && lon <= f.b[1][0] : lon >= f.b[0][0] || lon <= f.b[1][0])
+      && d3.geoContains(f.feature, [lon, lat]));
+    // 묶음마다 촘촘한 격자를 한 번만 만들고, 켠 묶음끼리 합침
+    const masks = on.map((z) => {
+      if (!MASK_CACHE.has(z)) MASK_CACHE.set(z, fineMask(insideOf(ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean))));
+      return MASK_CACHE.get(z);
+    });
+    const union = masks[0].slice(); for (const m of masks.slice(1)) for (let i = 0; i < union.length; i++) union[i] |= m[i];
+    BLOCKED_CACHE.set(ZONE_KEY, makeBlocked(insideOf(feats), union));
+  }
+  BLOCKED = BLOCKED_CACHE.get(ZONE_KEY);
+}
 function closedFor(a, b) {
   if (!BLOCKED) return null;
-  const key = ['closed', a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
+  const key = ['closed', ZONE_KEY, a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
   if (!fastCache.has(key)) {
     // 영공이 열려 있을 때의 가장 빠른 길이 닫힌 하늘을 지나지 않으면 그 길을 그대로 쓴다
     const open = openFor(a, b);
@@ -228,7 +261,7 @@ const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lo
 function shortPts(a, b, n = 200, closed = state.closed) {
   const pts = shapePoints(a, b, n);
   if (!(closed && BLOCKED)) return pts;
-  const key = ['short', a.code, b.code, state.alt, state.tas].join('|');
+  const key = ['short', ZONE_KEY, a.code, b.code, state.alt, state.tas].join('|');
   if (!fastCache.has(key)) {
     fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
   }
@@ -453,9 +486,11 @@ function update() {
 
   if (BLOCKED) {
     const hit = crosses(shapePoints(ORIGIN, DEST, 120)) || crosses(openFor(ORIGIN, DEST).points) || crosses(openFor(DEST, ORIGIN).points);
+    const inZone = [ORIGIN, DEST].find((a) => state.closed && BLOCKED.contains(lonN(a.lon), a.lat));
     $('closedHint').innerHTML = !state.closed ? ''
-      : hit ? `<b class="rose">이 노선은 닫힌 하늘을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
-      : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 유럽 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button>`;
+      : inZone ? `<b class="rose">${inZone.name} 공항이 닫힌 하늘 안에 있어서 우회 경로를 계산할 수 없습니다.</b>`
+      : hit ? `<b class="rose">이 노선은 닫힌 하늘(${zoneNames().join(', ')})을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
+      : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 이런 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button> <button type="button" data-to="IST">이스탄불</button> <button type="button" data-to="DXB">두바이</button>`;
     $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
   }
   buildProfile();
@@ -597,12 +632,13 @@ d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')
   .catch(() => { /* 지도 데이터를 못 받아도 계산은 그대로 동작 */ });
 d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
   .then((topo) => {
-    const feats = topojson.feature(topo, topo.objects.countries).features.filter((f) => ['643', '804', '112'].includes(String(f.id)));
-    CLOSED_FEATURES = { type: 'FeatureCollection', features: feats };
+    const want = new Set(Object.values(ZONES).flatMap((z) => z.ids));
+    ZONE_FEATS = new Map(topojson.feature(topo, topo.objects.countries).features
+      .filter((f) => want.has(String(f.id))).map((f) => [String(f.id), { feature: f, b: d3.geoBounds(f) }]));
     $('closedNote').textContent = '닫힌 하늘을 격자로 나누는 중입니다…';
     setTimeout(() => {
-      BLOCKED = makeBlocked((lon, lat) => feats.some((f) => d3.geoContains(f, [lon, lat])));
-      $('closedNote').textContent = '체크하면 붉은 구역(러시아·우크라이나·벨라루스)을 지나지 않는 길 중에서 바람까지 고려해 가장 빠른 길을 찾습니다. 체크를 끄면 영공이 열려 있던 2022년 이전과 같습니다.';
+      applyZones();
+      $('closedNote').textContent = '체크한 붉은 구역을 지나지 않는 길 중에서 가장 짧은 길과, 바람까지 고려한 가장 빠른 길을 찾습니다. 모두 끄면 하늘이 모두 열려 있다고 보고 계산합니다.';
       fastCache.clear(); update();
     }, 30);
   })

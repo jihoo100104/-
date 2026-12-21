@@ -62,7 +62,10 @@
     <p class="small muted">칸을 누르면 나라별(가나다순) 공항 목록이 열리고, 글자를 치면 바로 검색됩니다 (한국어·영어 도시 이름, 나라, 3글자 코드) · 전 세계 대형 공항 1,147곳 (OurAirports 자료)</p>
   </div>
   <div class="closedbox">
-    <label class="check big"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 영공 닫힘 <span class="muted">(2022년 이후 많은 항공사가 피해 가는 하늘)</span></label>
+    <p class="big zonetitle">지나가기 어려운 하늘 닫기 <span class="muted">(2026년 12월 기준 · 나라 전체로 단순화)</span></p>
+    <label class="check zone"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 <span class="muted">2022년 전쟁 이후 · 유럽·미국 항공사 금지, 우크라이나는 모든 민간기 금지</span></label>
+    <label class="check zone"><input id="closedME" type="checkbox"> 이란·이라크·시리아·레바논 <span class="muted">2026년 중동 전쟁 · 유럽항공안전청(EASA) 경보</span></label>
+    <label class="check zone"><input id="closedEtc" type="checkbox"> 예멘·수단·리비아·아프가니스탄 <span class="muted">오래된 분쟁 지역 · EASA 경보</span></label>
     <p id="closedNote" class="small muted">지도 데이터를 불러오는 중입니다…</p>
     <p id="closedHint" class="small closedhint"></p>
   </div>
@@ -120,7 +123,7 @@
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫힌 영공, 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">
