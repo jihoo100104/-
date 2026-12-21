@@ -1,5 +1,5 @@
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
-import { bearing, destinationPoint, sunAt } from './geo.js';
+import { bearing, destinationPoint, sunAt, nightLayers } from './geo.js';
 import { windPaths, windLayer, windOnPlane } from './wind.js';
 import { drawCountryLabels } from './countries.js';
 
@@ -104,8 +104,8 @@ export function createScene(svgEl, hudEl, env = {}) {
     if (closedShape) world.append('path').datum(closedShape).attr('d', path).attr('fill', '#d6336c').attr('opacity', 0.45).attr('stroke', '#ff8fb3').attr('stroke-width', 1);
     const cinfo = env.countries ? env.countries() : null;
     if (cinfo) world.append('path').datum(cinfo.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#d8e4c8').attr('stroke-opacity', 0.55).attr('stroke-width', 0.8);
-    world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.62);
-    world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(96)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.15);
+    // 밤 그림자: 경계에서 조금씩 어두워지는 어스름 띠
+    for (const l of nightLayers(sun, 0.68, 80, 100, 1)) world.append('path').datum(l.shape).attr('d', path).attr('fill', '#020814').attr('opacity', l.a);
     if (cinfo) {
       const cc = [center.lon, center.lat];
       // 화면 정보 상자(왼쪽 위)가 가리는 자리는 비워 둠

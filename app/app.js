@@ -2,7 +2,7 @@
 import { AIRPORTS } from './airports.js';
 import {
   greatCircleKm, greatCirclePoints, mapStraightKm, mapStraightPoints,
-  ellipsoidKm, ellipsoidPoints, altitudeFactor, sunAt, spaceView, rotationSpeedKmh, EARTH,
+  ellipsoidKm, ellipsoidPoints, altitudeFactor, nightLayers, sunAt, spaceView, rotationSpeedKmh, EARTH,
   flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute, makeBlocked, fineMask, avoidRoute,
 } from './geo.js';
 import { createScene } from './scene.js';
@@ -330,6 +330,9 @@ globe.call(d3.drag().on('drag', (e) => {
 }));
 
 const asLine = (pts) => ({ type: 'LineString', coordinates: pts.map((p) => [p.lon, p.lat]) });
+function drawNight(g, path, sun, total, step = 1) {
+  for (const l of nightLayers(sun, total, 80, 99, step)) g.append('path').datum(l.shape).attr('d', path).attr('fill', '#0b1a33').attr('opacity', l.a);
+}
 const nightCircle = (sun) => d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)();
 
 let flatWind = null, globeWind = null;
@@ -366,7 +369,7 @@ function drawFlat() {
   if (land) flat.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) flat.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   if (COUNTRIES) flat.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.6).attr('stroke-linejoin', 'round');
-  flat.append('path').attr('class', 'night').datum(nightCircle(sunAt(new Date(state.time)))).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.28);
+  drawNight(flat.append('g').attr('class', 'night'), path, sunAt(new Date(state.time)), 0.32, 0.5);
   flatWind = state.showWind ? windLayer(flat, { width: 1.3 }) : null;
   flat.append('path').attr('d', toXY(st)).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
   flat.append('path').attr('d', toXY(gc)).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
@@ -384,7 +387,7 @@ function drawFlat() {
 }
 
 function updateFlatNight() {
-  flat.select('path.night').datum(nightCircle(sunAt(new Date(state.time)))).attr('d', d3.geoPath(flatProj));
+  const g = flat.select('g.night'); g.selectAll('*').remove(); drawNight(g, d3.geoPath(flatProj), sunAt(new Date(state.time)), 0.32, 0.5);
 }
 
 function drawGlobe() {
@@ -400,7 +403,7 @@ function drawGlobe() {
   if (land) globe.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) globe.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   if (COUNTRIES) globe.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.5).attr('stroke-linejoin', 'round');
-  globe.append('path').datum(nightCircle(sun)).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.35);
+  drawNight(globe.append('g'), path, sun, 0.4);
   globeWind = state.showWind ? windLayer(globe, { width: 1.2 }) : null;
   drawWindLayers();
   globe.append('path').datum({ type: 'LineString', coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]] }).attr('d', path).attr('fill', 'none').attr('stroke', '#e0a030').attr('stroke-width', 1);

@@ -367,3 +367,14 @@ export function avoidRoute(a, b, tas, windAt, factor, blocked) {
   const prof = flightProfile(pts, tas, windAt, greatCircleKm, factor);
   return { points: unwrap(pts), hours: prof.total, km: prof.totalKm, profile: prof, waypoints: smooth };
 }
+
+// 밤 그림자를 부드럽게: 해가 지는 경계(90°) 앞뒤로 얇은 원을 여러 겹 겹쳐서
+//  경계에서 멀어질수록 조금씩 어두워지게 한다 (해 질 녘·새벽의 어스름)
+export function nightLayers(sun, total = 0.6, from = 80, to = 99, step = 1) {
+  const n = Math.round((to - from) / step) + 1;
+  const a = 1 - Math.pow(1 - total, 1 / n); // n겹이 모두 겹친 한밤중 = total
+  const anti = [sun.lon + 180, -sun.lat];
+  const out = [];
+  for (let r = to; r >= from - 1e-9; r -= step) out.push({ shape: d3.geoCircle().center(anti).radius(r).precision(2)(), a });
+  return out;
+}
