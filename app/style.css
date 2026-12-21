@@ -119,7 +119,8 @@ button { cursor: pointer; }
 .scenelegend { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 2px 0; }
 
 /* 왕복 정리 */
-.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endinner { margin: auto 0; }
 .endcard[hidden] { display: none; }
 .endinner { width: min(860px, 100%); background: #0e1726; color: #eef2f8; border: 1px solid #2b3754; border-radius: 14px; padding: 16px 18px; }
 .endinner .tend { font-size: 24px; font-weight: 800; margin: 0 0 10px; color: #ffd166; }
@@ -147,3 +148,13 @@ button { cursor: pointer; }
 .again { margin-top: 10px; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 10px; background: #ffd166; color: #160b02; border: 0; cursor: pointer; }
 @media (max-width: 700px) { .tgrid, .fgrid { grid-template-columns: 1fr; } .trow { grid-template-columns: 1fr; } .tval { text-align: left; } }
 .closedhint:empty { display: none; } .closedhint button { padding: 2px 10px; margin: 2px 2px 0 0; font-size: 13px; }
+
+.detour { margin: 0 0 12px; padding: 10px 12px; border: 1px dashed rgba(214, 51, 108, 0.6); border-radius: 12px; }
+.detour + .tgrid::before { content: none; }
+.dtitle { font-weight: 800; color: #d6336c; margin: 0 0 8px; }
+.endinner .dtitle { color: #ff8fb3; }
+.dbox b { color: #d6336c; } .endinner .dbox b { color: #ff8fb3; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.dtable th, .dtable td { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(127, 127, 127, 0.25); }
+.dtable th:first-child, .dtable td:first-child { text-align: left; }
+.dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }

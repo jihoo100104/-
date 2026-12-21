@@ -128,7 +128,8 @@ button { cursor: pointer; }
 .scenelegend { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 2px 0; }
 
 /* 왕복 정리 */
-.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endcard { position: absolute; inset: 0; background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow: auto; z-index: 5; }
+.endinner { margin: auto 0; }
 .endcard[hidden] { display: none; }
 .endinner { width: min(860px, 100%); background: #0e1726; color: #eef2f8; border: 1px solid #2b3754; border-radius: 14px; padding: 16px 18px; }
 .endinner .tend { font-size: 24px; font-weight: 800; margin: 0 0 10px; color: #ffd166; }
@@ -156,6 +157,16 @@ button { cursor: pointer; }
 .again { margin-top: 10px; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 10px; background: #ffd166; color: #160b02; border: 0; cursor: pointer; }
 @media (max-width: 700px) { .tgrid, .fgrid { grid-template-columns: 1fr; } .trow { grid-template-columns: 1fr; } .tval { text-align: left; } }
 .closedhint:empty { display: none; } .closedhint button { padding: 2px 10px; margin: 2px 2px 0 0; font-size: 13px; }
+
+.detour { margin: 0 0 12px; padding: 10px 12px; border: 1px dashed rgba(214, 51, 108, 0.6); border-radius: 12px; }
+.detour + .tgrid::before { content: none; }
+.dtitle { font-weight: 800; color: #d6336c; margin: 0 0 8px; }
+.endinner .dtitle { color: #ff8fb3; }
+.dbox b { color: #d6336c; } .endinner .dbox b { color: #ff8fb3; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.dtable th, .dtable td { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(127, 127, 127, 0.25); }
+.dtable th:first-child, .dtable td:first-child { text-align: left; }
+.dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }
 
 </style>
 </head>
@@ -2153,7 +2164,7 @@ function tripSummary(legs) {
   return { legs: L, total, more, less, diffH: more.hours - less.hours, diffBbl: more.bbl - less.bbl };
 }
 
-function tripHTML(sum, { title = '', button = false } = {}) {
+function tripHTML(sum, { title = '', button = false, compare = null } = {}) {
   const [o, b] = sum.legs;
   const PER = 25; // 아이콘 하나 = 25배럴
   const minK = Math.round(Math.min(o.bbl, b.bbl) / PER);
@@ -2172,6 +2183,7 @@ function tripHTML(sum, { title = '', button = false } = {}) {
     </div>`;
   return `
     ${title ? `<p class="tend">${title}</p>` : ''}
+    ${compare ? detourHTML(compare, sum) : ''}
     <div class="tgrid">
       <div class="tbox"><span>왕복 비행시간</span><b>${tripHm(sum.total.hours)}</b><small>${sum.more.name}이 ${tripHm(sum.diffH)} 더 김</small></div>
       <div class="tbox"><span>왕복 항공유</span><b>${tripN0(sum.total.bbl)} 배럴</b><small>${sum.more.name}이 ${tripN0(sum.diffBbl)}배럴 더 씀</small></div>
@@ -2182,6 +2194,34 @@ function tripHTML(sum, { title = '', button = false } = {}) {
     <div class="fgrid">${fat(o)}${fat(b)}</div>
     <p class="tnote">항공유: ${FUEL.plane} 시간당 약 ${FUEL.kgPerHour / 1000}톤으로 계산 (1배럴 ≈ ${Math.round(KG_PER_BARREL)} kg). 피로도: 비행 1시간마다 4점 + 시차 1시간마다 4점(동쪽으로 가면 1.5배)으로 만든 간단한 지수입니다.</p>
     ${button ? '<button id="again" type="button" class="again">다시 비행하기</button>' : ''}`;
+}
+
+// 영공 우회 전(열림)과 후(닫힘) 비교
+function detourHTML(before, after) {
+  const co2 = (kg) => (kg * FUEL.co2PerKg) / 1000;
+  const sign = (x, f) => (x >= 0 ? '+' : '−') + f(Math.abs(x));
+  const rows = [0, 1].map((i) => {
+    const b = before.legs[i], a = after.legs[i];
+    return `<tr><td>${a.name}</td><td>${tripHm(b.hours)} → <b>${tripHm(a.hours)}</b></td><td class="up">${sign(a.hours - b.hours, tripHm)}</td>
+      <td>${tripN0(b.bbl)} → <b>${tripN0(a.bbl)}</b></td><td class="up">${sign(a.bbl - b.bbl, tripN0)}</td><td class="up">${sign(co2(a.kg - b.kg), (x) => x.toFixed(0))}톤</td></tr>`;
+  }).join('');
+  const dH = after.total.hours - before.total.hours, dB = after.total.bbl - before.total.bbl, dKg = after.total.kg - before.total.kg;
+  const PER = 25, nb = Math.round(before.total.bbl / PER);
+  return `
+    <div class="detour">
+      <p class="dtitle">러시아 영공을 피해 돌아가면 (우회 전 → 우회 후)</p>
+      <div class="tgrid">
+        <div class="tbox dbox"><span>늘어난 왕복 시간</span><b>${sign(dH, tripHm)}</b><small>${tripHm(before.total.hours)} → ${tripHm(after.total.hours)}</small></div>
+        <div class="tbox dbox"><span>더 쓴 항공유</span><b>${sign(dB, tripN0)} 배럴</b><small>${tripN0(before.total.bbl)} → ${tripN0(after.total.bbl)} 배럴 (${(dKg / 1000).toFixed(1)}톤)</small></div>
+        <div class="tbox dbox"><span>더 나온 이산화탄소</span><b>${sign(co2(dKg), (x) => x.toFixed(0))}톤</b><small>왕복 한 번마다</small></div>
+      </div>
+      <div class="trows">
+        <div class="trow"><div class="tname"><b>우회 전</b><small>영공 열림 (2022년 이전)</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 후</b><small>영공 닫힘 (지금)</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
+      </div>
+      <table class="dtable"><tr><th>편</th><th>비행시간</th><th>늘어남</th><th>항공유 (배럴)</th><th>늘어남</th><th>CO₂</th></tr>${rows}</table>
+      <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 닫힌 하늘을 피해 돌아가느라 더 쓴 항공유</p>
+    </div>`;
 }
 
 // ===== scene.js =====
@@ -2524,23 +2564,30 @@ function restartFlight() {
   buildProfile(); drawScene();
 }
 const legDir = () => (flight.dir === 'round' ? flight.leg : flight.dir);
-function profileFor(a, b) {
-  if (state.routeMode === 'fast') return fastFor(a, b).profile;
+function profileFor(a, b, closed = state.closed) {
+  if (state.routeMode === 'fast') return ((closed && closedFor(a, b)) || openFor(a, b)).profile;
   const segKm = state.shape === 'wgs84' ? ellipsoidKm : greatCircleKm;
-  return flightProfile(shortPts(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+  return flightProfile(shortPts(a, b, 300, closed), state.tas, windFn(), segKm, altitudeFactor(state.alt));
 }
 // 왕복 정리 (지금 고른 경로 방식으로)
-function tripNow() {
-  const po = profileFor(ORIGIN, DEST), pb = profileFor(DEST, ORIGIN);
+function tripNow(closed = state.closed) {
+  const po = profileFor(ORIGIN, DEST, closed), pb = profileFor(DEST, ORIGIN, closed);
   return tripSummary([
     { name: '가는 편', from: ORIGIN, to: DEST, hours: po.total, km: po.totalKm },
     { name: '오는 편', from: DEST, to: ORIGIN, hours: pb.total, km: pb.totalKm },
   ]);
 }
+// 영공이 닫혀 있고 실제로 돌아가는 노선이면, 우회 전(영공 열림)과 비교할 정리도 함께
+function tripOpts() {
+  if (!(state.closed && BLOCKED)) return {};
+  const before = tripNow(false), after = tripNow(true);
+  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before } : {};
+}
 function showEnd() {
   const el = $('endcard');
-  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true })}</div>`;
+  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true, ...tripOpts() })}</div>`;
   el.hidden = false;
+  el.scrollTop = 0;
   $('again').onclick = () => { restartFlight(); flight.playing = true; syncPlay(); };
 }
 function buildProfile() {
@@ -2599,9 +2646,9 @@ function closedFor(a, b) {
 const lonN = (lon) => ((lon + 540) % 360) - 180;
 const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lon), p.lat));
 // 영공이 닫혔을 때의 최단 경로: 닫힌 하늘을 지나면, 바람이 없다고 보고(= 거리만 따져서) 돌아가는 가장 짧은 길
-function shortPts(a, b, n = 200) {
+function shortPts(a, b, n = 200, closed = state.closed) {
   const pts = shapePoints(a, b, n);
-  if (!(state.closed && BLOCKED)) return pts;
+  if (!(closed && BLOCKED)) return pts;
   const key = ['short', a.code, b.code, state.alt, state.tas].join('|');
   if (!fastCache.has(key)) {
     fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
@@ -2833,7 +2880,7 @@ function update() {
     $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
   }
   buildProfile();
-  $('trip').innerHTML = tripHTML(tripNow());
+  $('trip').innerHTML = tripHTML(tripNow(), tripOpts());
   if (flight.ended) showEnd();
   drawScene();
   drawBudget(d, r);

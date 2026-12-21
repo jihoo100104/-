@@ -143,23 +143,30 @@ function restartFlight() {
   buildProfile(); drawScene();
 }
 const legDir = () => (flight.dir === 'round' ? flight.leg : flight.dir);
-function profileFor(a, b) {
-  if (state.routeMode === 'fast') return fastFor(a, b).profile;
+function profileFor(a, b, closed = state.closed) {
+  if (state.routeMode === 'fast') return ((closed && closedFor(a, b)) || openFor(a, b)).profile;
   const segKm = state.shape === 'wgs84' ? ellipsoidKm : greatCircleKm;
-  return flightProfile(shortPts(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+  return flightProfile(shortPts(a, b, 300, closed), state.tas, windFn(), segKm, altitudeFactor(state.alt));
 }
 // 왕복 정리 (지금 고른 경로 방식으로)
-function tripNow() {
-  const po = profileFor(ORIGIN, DEST), pb = profileFor(DEST, ORIGIN);
+function tripNow(closed = state.closed) {
+  const po = profileFor(ORIGIN, DEST, closed), pb = profileFor(DEST, ORIGIN, closed);
   return tripSummary([
     { name: '가는 편', from: ORIGIN, to: DEST, hours: po.total, km: po.totalKm },
     { name: '오는 편', from: DEST, to: ORIGIN, hours: pb.total, km: pb.totalKm },
   ]);
 }
+// 영공이 닫혀 있고 실제로 돌아가는 노선이면, 우회 전(영공 열림)과 비교할 정리도 함께
+function tripOpts() {
+  if (!(state.closed && BLOCKED)) return {};
+  const before = tripNow(false), after = tripNow(true);
+  return Math.abs(after.total.hours - before.total.hours) > 1 / 60 ? { compare: before } : {};
+}
 function showEnd() {
   const el = $('endcard');
-  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true })}</div>`;
+  el.innerHTML = `<div class="endinner">${tripHTML(tripNow(), { title: `비행 종료 · ${ORIGIN.name} ⇄ ${DEST.name} 왕복`, button: true, ...tripOpts() })}</div>`;
   el.hidden = false;
+  el.scrollTop = 0;
   $('again').onclick = () => { restartFlight(); flight.playing = true; syncPlay(); };
 }
 function buildProfile() {
@@ -218,9 +225,9 @@ function closedFor(a, b) {
 const lonN = (lon) => ((lon + 540) % 360) - 180;
 const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lon), p.lat));
 // 영공이 닫혔을 때의 최단 경로: 닫힌 하늘을 지나면, 바람이 없다고 보고(= 거리만 따져서) 돌아가는 가장 짧은 길
-function shortPts(a, b, n = 200) {
+function shortPts(a, b, n = 200, closed = state.closed) {
   const pts = shapePoints(a, b, n);
-  if (!(state.closed && BLOCKED)) return pts;
+  if (!(closed && BLOCKED)) return pts;
   const key = ['short', a.code, b.code, state.alt, state.tas].join('|');
   if (!fastCache.has(key)) {
     fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
@@ -452,7 +459,7 @@ function update() {
     $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
   }
   buildProfile();
-  $('trip').innerHTML = tripHTML(tripNow());
+  $('trip').innerHTML = tripHTML(tripNow(), tripOpts());
   if (flight.ended) showEnd();
   drawScene();
   drawBudget(d, r);
