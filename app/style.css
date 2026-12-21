@@ -168,4 +168,3 @@ button { cursor: pointer; }
 .stage:fullscreen, .stage.fakefull { display: flex; align-items: center; justify-content: center; border-radius: 0; width: 100vw; height: 100vh; }
 .stage.fakefull { position: fixed; inset: 0; z-index: 1000; }
 .stage:fullscreen #scene, .stage.fakefull #scene { width: 100%; height: 100%; max-height: 100vh; }
-.tybox { margin: 10px 0 4px; padding-top: 8px; border-top: 1px dashed #e6b8c9; } .tyrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; font-size: 14px; } .tyrow input[type=range] { flex: 1; min-width: 160px; } #tyInfo:empty { display: none; } #tyInfo button { padding: 2px 9px; margin: 2px 2px 0 0; font-size: 13px; }

@@ -103,7 +103,7 @@ function detourHTML(before, after, label = '') {
   const PER = 25, nb = Math.round(before.total.bbl / PER);
   return `
     <div class="detour">
-      <p class="dtitle">위험한 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
+      <p class="dtitle">닫힌 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
       <div class="tgrid">
         <div class="tbox dbox"><span>늘어난 왕복 시간</span><b>${sign(dH, tripHm)}</b><small>${tripHm(before.total.hours)} → ${tripHm(after.total.hours)}</small></div>
         <div class="tbox dbox"><span>더 쓴 항공유</span><b>${sign(dB, tripN0)} 배럴</b><small>${tripN0(before.total.bbl)} → ${tripN0(after.total.bbl)} 배럴 (${(dKg / 1000).toFixed(1)}톤)</small></div>
@@ -111,9 +111,9 @@ function detourHTML(before, after, label = '') {
       </div>
       <div class="trows">
         <div class="trow"><div class="tname"><b>우회 전</b><small>하늘이 모두 열려 있을 때</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
-        <div class="trow"><div class="tname"><b>우회 후</b><small>위험한 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 후</b><small>닫힌 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
       </div>
       <table class="dtable"><tr><th>편</th><th>비행시간</th><th>늘어남</th><th>항공유 (배럴)</th><th>늘어남</th><th>CO₂</th></tr>${rows}</table>
-      <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 위험한 하늘을 피해 돌아가느라 더 쓴 항공유</p>
+      <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 닫힌 하늘을 피해 돌아가느라 더 쓴 항공유</p>
     </div>`;
 }

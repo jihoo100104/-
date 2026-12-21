@@ -177,7 +177,6 @@ button { cursor: pointer; }
 .stage:fullscreen, .stage.fakefull { display: flex; align-items: center; justify-content: center; border-radius: 0; width: 100vw; height: 100vh; }
 .stage.fakefull { position: fixed; inset: 0; z-index: 1000; }
 .stage:fullscreen #scene, .stage.fakefull #scene { width: 100%; height: 100%; max-height: 100vh; }
-.tybox { margin: 10px 0 4px; padding-top: 8px; border-top: 1px dashed #e6b8c9; } .tyrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; font-size: 14px; } .tyrow input[type=range] { flex: 1; min-width: 160px; } #tyInfo:empty { display: none; } #tyInfo button { padding: 2px 9px; margin: 2px 2px 0 0; font-size: 13px; }
 
 </style>
 </head>
@@ -240,11 +239,6 @@ button { cursor: pointer; }
     <label class="check zone"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 <span class="muted">2022년 전쟁 이후 · 유럽·미국 항공사 금지, 우크라이나는 모든 민간기 금지</span></label>
     <label class="check zone"><input id="closedME" type="checkbox"> 이란·이라크·시리아·레바논 <span class="muted">2026년 중동 전쟁 · 유럽항공안전청(EASA) 경보</span></label>
     <label class="check zone"><input id="closedEtc" type="checkbox"> 예멘·수단·리비아·아프가니스탄 <span class="muted">오래된 분쟁 지역 · EASA 경보</span></label>
-    <div class="tybox">
-      <label class="tyrow"><b>실제 태풍 불러오기</b> <select id="tyPick"></select></label>
-      <label id="tyTimeRow" class="tyrow" hidden>태풍의 어느 순간을 지금 출발 시각에 맞출까? <input id="tyTime" type="range" min="0" max="100" step="1"></label>
-      <p id="tyInfo" class="small"></p>
-    </div>
     <p id="closedNote" class="small muted">지도 데이터를 불러오는 중입니다…</p>
     <p id="closedHint" class="small closedhint"></p>
   </div>
@@ -302,7 +296,7 @@ button { cursor: pointer; }
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, <span class="violet">보라 점선</span>: 닫은 하늘을 피하지 않을 때의 길(비교용), <span class="violet">보라 원</span>: 태풍의 폭풍 반경(옅은 보라 = 왕복하는 동안 태풍이 지나갈 자리), 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, <span class="violet">보라 점선</span>: 닫은 하늘을 피하지 않을 때의 길(비교용), 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">
@@ -2254,7 +2248,7 @@ function detourHTML(before, after, label = '') {
   const PER = 25, nb = Math.round(before.total.bbl / PER);
   return `
     <div class="detour">
-      <p class="dtitle">위험한 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
+      <p class="dtitle">닫힌 하늘을 피해 돌아가면 (우회 전 → 우회 후)${label ? ` · ${label}` : ''}</p>
       <div class="tgrid">
         <div class="tbox dbox"><span>늘어난 왕복 시간</span><b>${sign(dH, tripHm)}</b><small>${tripHm(before.total.hours)} → ${tripHm(after.total.hours)}</small></div>
         <div class="tbox dbox"><span>더 쓴 항공유</span><b>${sign(dB, tripN0)} 배럴</b><small>${tripN0(before.total.bbl)} → ${tripN0(after.total.bbl)} 배럴 (${(dKg / 1000).toFixed(1)}톤)</small></div>
@@ -2262,10 +2256,10 @@ function detourHTML(before, after, label = '') {
       </div>
       <div class="trows">
         <div class="trow"><div class="tname"><b>우회 전</b><small>하늘이 모두 열려 있을 때</small></div><div class="tbbl">${barrelRow(before.total.bbl, PER, 1e9)}</div><div class="tval"><b>${tripN0(before.total.bbl)}</b> 배럴</div></div>
-        <div class="trow"><div class="tname"><b>우회 후</b><small>위험한 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
+        <div class="trow"><div class="tname"><b>우회 후</b><small>닫힌 하늘을 피할 때</small></div><div class="tbbl">${barrelRow(after.total.bbl, PER, nb)}</div><div class="tval"><b>${tripN0(after.total.bbl)}</b> 배럴</div></div>
       </div>
       <table class="dtable"><tr><th>편</th><th>비행시간</th><th>늘어남</th><th>항공유 (배럴)</th><th>늘어남</th><th>CO₂</th></tr>${rows}</table>
-      <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 위험한 하늘을 피해 돌아가느라 더 쓴 항공유</p>
+      <p class="tnote">왕복 배럴 그림의 <span class="extra-t">빨간 배럴</span> = 닫힌 하늘을 피해 돌아가느라 더 쓴 항공유</p>
     </div>`;
 }
 
@@ -2321,83 +2315,8 @@ function drawCountryLabels(g, info, proj, { visible = null, box = null, size = 1
   return layer;
 }
 
-// ===== typhoon.js =====
-// typhoon.js — 실제 태풍(일본 기상청 베스트트랙, Digital Typhoon에서 정리)을 지금 비행에 겹쳐 보기
-//  pts: [시각(1970년부터 몇 시간째, UTC), 위도, 경도, 최대풍속(kt), 폭풍 반경(해리), 강풍 반경(해리)]
-//  폭풍 반경 = 초속 약 25m(50kt) 이상 바람이 부는 범위, 강풍 반경 = 초속 약 15m(30kt) 이상
-const TYPHOONS = [{"id": "hinnamnor", "name": "힌남노", "year": 2022, "no": 11, "desc": "2022년 9월 6일 경남 거제 부근에 상륙한 매우 강한 태풍", "pts": [[461574, 25.9, 149.5, 35, 0, 0], [461580, 26.9, 148.5, 40, 0, 0], [461586, 27.2, 146.9, 55, 30, 0], [461592, 27.3, 145.3, 70, 30, 0], [461598, 27.4, 143.2, 75, 40, 0], [461604, 27.3, 141.3, 85, 40, 0], [461610, 27.1, 139.2, 90, 50, 0], [461616, 26.8, 137.3, 95, 50, 0], [461622, 26.8, 135.4, 100, 50, 0], [461628, 26.6, 133.6, 105, 50, 0], [461634, 26.3, 131.9, 105, 50, 0], [461640, 25.9, 130.3, 100, 50, 0], [461646, 25.4, 129.0, 100, 50, 0], [461652, 24.7, 127.7, 100, 50, 0], [461658, 23.7, 126.3, 100, 50, 0], [461664, 22.6, 125.7, 100, 50, 0], [461670, 21.8, 125.5, 100, 50, 0], [461676, 21.3, 125.5, 100, 50, 0], [461682, 21.3, 125.5, 90, 50, 0], [461688, 21.5, 125.5, 80, 50, 0], [461694, 21.9, 125.0, 75, 50, 0], [461700, 22.1, 124.6, 75, 50, 0], [461706, 22.5, 124.6, 75, 50, 0], [461712, 23.0, 124.6, 75, 80, 0], [461718, 23.8, 124.7, 75, 80, 0], [461724, 24.3, 124.9, 80, 140, 0], [461730, 25.1, 124.6, 80, 140, 0], [461736, 26.0, 124.6, 85, 140, 0], [461742, 27.0, 124.7, 90, 140, 0], [461748, 27.7, 124.5, 90, 140, 0], [461754, 28.6, 124.7, 90, 140, 0], [461760, 29.8, 124.9, 85, 120, 0], [461766, 31.0, 125.5, 80, 120, 0], [461772, 32.3, 126.6, 75, 120, 0], [461775, 33.3, 127.2, 75, 120, 0], [461778, 34.2, 128.1, 70, 120, 0], [461781, 35.1, 129.1, 70, 120, 0], [461784, 36.4, 130.7, 65, 80, 0], [461787, 37.8, 131.9, 65, 80, 0], [461790, 39.8, 133.6, 60, 80, 0]]}, {"id": "khanun", "name": "카눈", "year": 2023, "no": 6, "desc": "2023년 8월 10일 경남 통영 부근에 상륙해 한반도를 남북으로 관통한 태풍", "pts": [[469584, 12.8, 136.3, 35, 0, 350], [469596, 14.1, 135.5, 35, 0, 350], [469608, 15.6, 134.1, 40, 0, 350], [469620, 16.8, 133.6, 50, 0, 350], [469626, 17.6, 133.1, 55, 70, 350], [469632, 18.4, 132.9, 65, 70, 350], [469638, 19.6, 132.7, 70, 70, 350], [469644, 20.3, 132.4, 75, 70, 350], [469650, 21.1, 132.1, 80, 90, 350], [469656, 22.0, 132.0, 85, 100, 325], [469662, 22.8, 131.6, 85, 100, 325], [469668, 23.4, 131.1, 90, 120, 325], [469674, 24.1, 130.3, 90, 120, 325], [469680, 24.6, 129.4, 95, 150, 325], [469686, 25.0, 128.7, 95, 150, 325], [469692, 25.3, 128.0, 95, 150, 325], [469698, 25.5, 127.4, 90, 120, 350], [469704, 25.7, 126.9, 90, 120, 350], [469710, 26.1, 126.1, 90, 120, 350], [469716, 26.2, 125.6, 90, 120, 350], [469722, 26.5, 125.0, 90, 120, 350], [469728, 26.6, 124.7, 85, 120, 400], [469734, 26.6, 124.2, 80, 120, 400], [469740, 26.6, 124.2, 70, 120, 400], [469746, 26.8, 124.3, 65, 120, 400], [469752, 27.0, 124.5, 60, 120, 350], [469758, 27.2, 125.1, 60, 120, 350], [469764, 27.5, 125.7, 60, 120, 350], [469770, 27.7, 126.4, 55, 120, 300], [469776, 27.7, 126.8, 55, 120, 300], [469782, 27.8, 127.6, 50, 0, 270], [469788, 27.8, 128.4, 50, 0, 270], [469794, 28.0, 128.9, 50, 0, 270], [469800, 27.8, 129.5, 50, 0, 240], [469806, 27.8, 129.9, 50, 0, 240], [469812, 27.4, 130.4, 50, 0, 240], [469818, 27.5, 130.9, 50, 0, 240], [469824, 27.8, 131.2, 50, 0, 240], [469830, 27.9, 131.1, 50, 0, 240], [469836, 28.2, 131.1, 45, 0, 240], [469842, 28.4, 131.1, 45, 0, 240], [469848, 28.9, 131.0, 45, 0, 240], [469854, 29.4, 130.7, 50, 0, 240], [469860, 29.9, 130.4, 50, 0, 240], [469866, 30.4, 129.7, 50, 0, 240], [469872, 30.9, 129.3, 50, 0, 240], [469878, 31.6, 128.9, 50, 0, 240], [469884, 32.4, 128.8, 50, 0, 270], [469890, 33.4, 128.6, 50, 0, 270], [469893, 34.1, 128.6, 50, 0, 270], [469896, 34.8, 128.7, 45, 0, 270]]}, {"id": "maysak", "name": "마이삭", "year": 2020, "no": 9, "desc": "2020년 9월 3일 부산 부근에 상륙한 태풍", "pts": [[444054, 17.2, 130.2, 35, 0, 150], [444060, 16.7, 130.0, 40, 0, 240], [444066, 16.5, 129.7, 50, 0, 240], [444072, 16.5, 129.6, 55, 30, 240], [444078, 16.7, 129.3, 55, 30, 240], [444084, 17.0, 129.0, 65, 30, 240], [444090, 17.0, 129.0, 70, 50, 270], [444096, 17.2, 129.0, 75, 50, 270], [444102, 18.4, 129.0, 75, 50, 270], [444108, 19.3, 129.0, 80, 80, 300], [444114, 20.7, 128.9, 80, 80, 300], [444120, 22.4, 128.4, 80, 80, 300], [444126, 24.2, 127.6, 80, 80, 300], [444132, 25.0, 127.1, 85, 100, 300], [444138, 26.1, 126.5, 90, 100, 300], [444144, 26.9, 126.0, 95, 100, 270], [444150, 27.6, 126.1, 95, 110, 270], [444156, 28.4, 126.3, 95, 110, 240], [444162, 29.4, 126.6, 90, 110, 240], [444168, 30.5, 126.7, 85, 130, 270], [444174, 31.7, 127.1, 80, 130, 270], [444177, 32.6, 127.7, 80, 130, 270], [444180, 33.2, 127.9, 80, 130, 270], [444183, 34.1, 128.3, 80, 130, 270], [444186, 35.5, 128.8, 75, 130, 300], [444189, 37.0, 129.4, 70, 130, 300], [444192, 38.8, 129.7, 65, 130, 300]]}, {"id": "maemi", "name": "매미", "year": 2003, "no": 14, "desc": "2003년 9월 12일 경남 사천 부근에 상륙해 큰 피해를 낸 태풍", "pts": [[295230, 16.5, 141.4, 35, 0, 100], [295236, 16.8, 139.9, 35, 0, 100], [295242, 17.0, 138.7, 40, 0, 120], [295248, 17.8, 138.3, 40, 0, 120], [295254, 18.8, 136.9, 40, 0, 120], [295260, 19.1, 135.9, 45, 0, 150], [295266, 19.4, 135.0, 50, 0, 150], [295272, 19.7, 133.9, 55, 30, 150], [295278, 20.0, 132.8, 60, 30, 180], [295284, 20.4, 132.0, 60, 30, 200], [295290, 21.0, 131.2, 65, 40, 200], [295296, 22.0, 130.4, 70, 40, 200], [295302, 22.6, 129.4, 80, 50, 200], [295308, 22.9, 128.7, 85, 50, 200], [295314, 23.3, 127.8, 90, 50, 200], [295320, 23.6, 127.2, 95, 60, 200], [295326, 24.0, 126.6, 100, 80, 220], [295332, 24.3, 126.0, 105, 80, 220], [295338, 24.7, 125.4, 105, 80, 240], [295344, 25.2, 125.1, 105, 80, 250], [295350, 25.9, 125.3, 95, 70, 250], [295356, 27.0, 125.6, 95, 70, 300], [295362, 28.4, 125.8, 90, 70, 300], [295368, 30.5, 126.5, 95, 70, 300], [295374, 32.7, 127.1, 90, 70, 300], [295377, 33.9, 127.5, 80, 80, 300], [295380, 34.9, 128.3, 75, 50, 300], [295386, 37.0, 129.8, 60, 40, 300], [295392, 39.1, 131.8, 55, 40, 300], [295398, 40.5, 134.6, 50, 0, 300], [295404, 42.3, 138.1, 50, 0, 300], [295410, 44.7, 141.2, 50, 0, 300]]}];
-const TY_NM = 1.852;
-const tyRad = (d) => (d * Math.PI) / 180;
-const tyDist = (a, b) => {
-  const h = Math.sin(tyRad(b.lat - a.lat) / 2) ** 2 + Math.cos(tyRad(a.lat)) * Math.cos(tyRad(b.lat)) * Math.sin(tyRad(b.lon - a.lon) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
-};
-const lifeHours = (ty) => ty.pts[ty.pts.length - 1][0] - ty.pts[0][0];
-
-// 태풍이 생긴 뒤 h시간째의 모습 (사이 시각은 앞뒤 기록을 이어서 계산)
-function typhoonAt(ty, h) {
-  const P = ty.pts, t = P[0][0] + h;
-  if (t < P[0][0] || t > P[P.length - 1][0]) return null;
-  let i = 1; while (i < P.length - 1 && P[i][0] < t) i++;
-  const a = P[i - 1], b = P[i], f = (t - a[0]) / (b[0] - a[0] || 1), L = (k) => a[k] + (b[k] - a[k]) * f;
-  const s = { lat: L(1), lon: L(2), wind: L(3), stormKm: (f < 0.5 ? a[4] : b[4]) * TY_NM, galeKm: (f < 0.5 ? a[5] : b[5]) * TY_NM, time: t * 3600000 };
-  s.dangerKm = s.stormKm > 0 ? s.stormKm : 80; // 폭풍 반경이 없을 만큼 약할 때도 태풍 중심 80km는 피함
-  return s;
-}
-// 폭풍 반경이 있을 만큼 강할 때, 어떤 지점에 가장 가까이 온 시각 (생긴 뒤 몇 시간째)
-function closestHour(ty, p) {
-  let best = 0, bd = Infinity;
-  for (const q of ty.pts) { if (!q[4]) continue; const d = tyDist(p, { lat: q[1], lon: q[2] }); if (d < bd) { bd = d; best = q[0] - ty.pts[0][0]; } }
-  return best;
-}
-// h0~h1시간 동안 태풍이 지나가는 위험 구역 (1시간마다의 폭풍 원)
-function sweptCircles(ty, h0, h1) {
-  const out = [];
-  for (let h = Math.max(0, Math.floor(h0)); h <= Math.min(lifeHours(ty), Math.ceil(h1)); h++) { const s = typhoonAt(ty, h); if (s) out.push({ lat: s.lat, lon: s.lon, r: s.dangerKm }); }
-  return out;
-}
-function circlesContain(circles) {
-  if (!circles.length) return () => false;
-  const lat0 = Math.min(...circles.map((c) => c.lat - c.r / 100)), lat1 = Math.max(...circles.map((c) => c.lat + c.r / 100));
-  return (lon, lat) => lat >= lat0 && lat <= lat1 && circles.some((c) => tyDist({ lat, lon }, c) < c.r);
-}
-const tyTimeText = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit' });
-
-// 지도·지구본에 태풍 그리기: 지나간 길, 비행하는 동안 지나갈 위험 구역, 지금 위치의 폭풍·강풍 원과 소용돌이
-function drawTyphoon(g, proj, path, ty, h, win, { dark = false, spin = 0, label = true, visible = null } = {}) {
-  const layer = g.append('g').attr('class', 'typhoon').attr('pointer-events', 'none');
-  const track = { type: 'LineString', coordinates: ty.pts.map((p) => [p[2], p[1]]) };
-  layer.append('path').datum(track).attr('d', path).attr('fill', 'none').attr('stroke', dark ? '#c9b8ff' : '#6b4fbf').attr('stroke-width', 1.4).attr('stroke-dasharray', '2 4').attr('opacity', 0.8);
-  if (win > 0) {
-    for (const c of sweptCircles(ty, h, h + win)) {
-      layer.append('path').datum(d3.geoCircle().center([c.lon, c.lat]).radius(c.r / 111.2).precision(3)()).attr('d', path)
-        .attr('fill', dark ? '#b18cff' : '#7c3aed').attr('opacity', 0.05);
-    }
-  }
-  const s = typhoonAt(ty, h);
-  if (!s) return layer;
-  if (visible && !visible(s.lon, s.lat)) return layer;
-  if (s.galeKm > 0) layer.append('path').datum(d3.geoCircle().center([s.lon, s.lat]).radius(s.galeKm / 111.2)()).attr('d', path)
-    .attr('fill', 'none').attr('stroke', dark ? '#e3d7ff' : '#7c3aed').attr('stroke-width', 1.2).attr('stroke-dasharray', '5 4').attr('opacity', 0.8);
-  layer.append('path').datum(d3.geoCircle().center([s.lon, s.lat]).radius(s.dangerKm / 111.2)()).attr('d', path)
-    .attr('fill', dark ? '#a46bff' : '#7c3aed').attr('fill-opacity', dark ? 0.35 : 0.25).attr('stroke', dark ? '#e3d7ff' : '#5b21b6').attr('stroke-width', 1.5);
-  const xy = proj([s.lon, s.lat]);
-  if (!xy) return layer;
-  const k = dark ? 16 : 9;
-  const arm = (a) => `M0,0 C${k * 0.6},${-k * 0.2} ${k},${k * 0.5} ${k * 0.4},${k * 1.1}`;
-  const sw = layer.append('g').attr('transform', `translate(${xy[0]},${xy[1]}) rotate(${-spin})`);
-  sw.append('path').attr('d', arm()).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', dark ? 3 : 2).attr('stroke-linecap', 'round');
-  sw.append('path').attr('d', arm()).attr('transform', 'rotate(180)').attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', dark ? 3 : 2).attr('stroke-linecap', 'round');
-  sw.append('circle').attr('r', dark ? 4 : 2.5).attr('fill', '#fff');
-  if (label) layer.append('text').attr('x', xy[0]).attr('y', xy[1] + (dark ? 32 : 20)).attr('text-anchor', 'middle').attr('font-size', dark ? 14 : 11).attr('font-weight', 700)
-    .attr('fill', dark ? '#efe7ff' : '#5b21b6').attr('paint-order', 'stroke').attr('stroke', dark ? '#1a1030' : '#fff').attr('stroke-width', 3)
-    .text(`태풍 ${ty.name} (${ty.year})`);
-  return layer;
-}
-
 // ===== scene.js =====
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
-
 
 
 
@@ -2511,12 +2430,6 @@ function createScene(svgEl, hudEl, env = {}) {
       const hudBox = hr.width ? [(hr.left - sr.left) * k - 6, (hr.top - sr.top) * k - 6, (hr.right - sr.left) * k + 6, (hr.bottom - sr.top) * k + 6] : [0, 0, 380, 240];
       drawCountryLabels(world, cinfo, proj, { box: [W, H], size: 13, fill: '#eef3e6', halo: '#1b2a1a', avoid: [hudBox], visible: (lo, la) => d3.geoDistance([lo, la], cc) < Math.PI / 2 - 0.12 });
     }
-    // 태풍: 비행하는 동안 실제 기록대로 움직임
-    const tyNow = env.typhoon ? env.typhoon(t) : null;
-    if (tyNow) {
-      const cc2 = [center.lon, center.lat];
-      drawTyphoon(world, proj, path, tyNow.ty, tyNow.h, 0, { dark: true, spin: (tyNow.h * 360) % 360, visible: (lo, la) => d3.geoDistance([lo, la], cc2) < Math.PI / 2 - 0.02 });
-    }
     const windAt = env.windAt ? env.windAt() : null;
     if (windAt && env.parts && env.show && env.show()) {
       const c = [center.lon, center.lat];
@@ -2617,7 +2530,6 @@ function createScene(svgEl, hudEl, env = {}) {
       <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
       <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>
       <span>${Math.abs(wp.cross) < 15 ? '옆바람이 거의 없음' : `<b class="crossc">옆바람 ${Math.round(Math.abs(wp.cross))} km/h → ${wp.cross > 0 ? '오른쪽' : '왼쪽'}으로 밀림</b> · 기수를 ${wp.cross > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(crab).toFixed(0)}° 틀어 경로 유지`}</span>
-      ${tyNow && typhoonAt(tyNow.ty, tyNow.h) ? (() => { const ts = typhoonAt(tyNow.ty, tyNow.h), dk = d3.geoDistance([ts.lon, ts.lat], [pos.lon, pos.lat]) * 6371; return `<span class="${dk < ts.dangerKm + 150 ? 'headc' : ''}">태풍 ${tyNow.ty.name} 중심까지 ${Math.round(dk).toLocaleString('ko-KR')} km (폭풍 반경 ${Math.round(ts.dangerKm)} km) · 실제 ${tyTimeText(ts.time)}의 모습</span>`; })() : ''}
       <span>아래 지역: ${day ? '낮' : '밤'} · ${now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (한국 시간)</span>`;
   }
 
@@ -2626,7 +2538,6 @@ function createScene(svgEl, hudEl, env = {}) {
 
 // ===== app.js =====
 // app.js — 화면 그리기와 입력 처리 (계산은 geo.js)
-
 
 
 
@@ -2656,15 +2567,15 @@ const apLabel = (a) => `${a.name} (${a.code}) · ${countryName(a.cc)}`;
 const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'HEL', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
 
 const nowMonth = new Date().getMonth() + 1;
-const state = { showWind: true, closed: false, zones: { ru: false, me: false, etc: false }, typhoon: { id: '', h: 0 }, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
+const state = { showWind: true, closed: false, zones: { ru: false, me: false, etc: false }, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
-const flight = { dir: 'round', leg: 'out', legBase: 0, ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
+const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
 // 바람 입자: 세 그림(우주 장면·평면 지도·지구본)이 같은 입자를 함께 쓴다
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES, typhoon: (t) => { const ty = activeTyphoon(); return ty ? { ty, h: state.typhoon.h + flight.legBase + t } : null; }, unsafe: () => { const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN]; return unsafePts(a, b); } });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES, unsafe: () => { const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN]; return unsafePts(a, b); } });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -2769,37 +2680,6 @@ $('fullscreen').addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', syncFull);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && stageEl.classList.contains('fakefull')) { stageEl.classList.remove('fakefull'); syncFull(); } });
-// 실제 태풍 불러오기
-$('tyPick').innerHTML = '<option value="">불러오지 않음</option>' + TYPHOONS.map((t) => `<option value="${t.id}">${t.name} (${t.year}년 제${t.no}호)</option>`).join('');
-function syncTyphoonUI() {
-  const ty = activeTyphoon();
-  $('tyTimeRow').hidden = !ty;
-  if (!ty) { $('tyInfo').innerHTML = ''; return; }
-  $('tyTime').max = lifeHours(ty); $('tyTime').value = Math.round(state.typhoon.h);
-  const s = typhoonAt(ty, state.typhoon.h);
-  $('tyInfo').innerHTML = `${ty.desc}. <b>${tyTimeText(s.time)}</b>의 태풍을 지금 출발하는 비행에 겹쳐 놓았습니다 (그 뒤로 실제와 똑같이 움직임) · 최대풍속 ${Math.round(s.wind * 0.514)} m/s · 폭풍 반경 ${Math.round(s.dangerKm)} km`
-    + `<br>가까운 노선: <button type="button" data-to="OKA">오키나와</button> <button type="button" data-to="TPE">타이베이</button> <button type="button" data-to="FUK">후쿠오카</button> <button type="button" data-to="KIX">오사카</button> <button type="button" data-to="GUM">괌</button> <button type="button" data-to="MNL">마닐라</button>`;
-  $('tyInfo').querySelectorAll('button[data-to]').forEach((b) => (b.onclick = () => setAirports(null, b.dataset.to)));
-}
-$('tyPick').addEventListener('change', (e) => {
-  state.typhoon.id = e.target.value;
-  const ty = activeTyphoon();
-  if (ty) {
-    state.typhoon.h = Math.max(0, closestHour(ty, ORIGIN) - 24); // 출발 공항에 가장 가까이 오기 하루 전
-    // 지금 노선이 태풍을 만나지 않으면, 태풍이 가로막는 가까운 노선으로 바꿔서 우회가 바로 보이게
-    const meets = (d) => { const T = greatCircleKm(ORIGIN, d) / state.tas; return shapePoints(ORIGIN, d, 120).some((p) => circlesContain(sweptCircles(ty, state.typhoon.h, state.typhoon.h + T + 0.5))(lonN(p.lon), p.lat)); };
-    if (!meets(DEST)) {
-      const pick = ['OKA', 'TPE', 'FUK', 'KIX', 'NRT', 'MNL', 'GUM', 'HKG', 'PVG'].map((c) => BY_CODE.get(c)).find((d) => d && d.code !== ORIGIN.code && meets(d));
-      if (pick) { syncTyphoonUI(); setAirports(null, pick.code); return; }
-    }
-  }
-  syncTyphoonUI(); applyZones(); update(); restartFlight();
-});
-let tyTimer = 0;
-$('tyTime').addEventListener('input', (e) => {
-  state.typhoon.h = +e.target.value; syncTyphoonUI();
-  clearTimeout(tyTimer); tyTimer = setTimeout(() => { applyZones(); update(); restartFlight(); }, 250);
-});
 for (const [id, z] of [['closed', 'ru'], ['closedME', 'me'], ['closedEtc', 'etc']]) {
   $(id).addEventListener('change', (e) => { state.zones[z] = e.target.checked; applyZones(); update(); restartFlight(); });
 }
@@ -2811,7 +2691,7 @@ $('scrub').addEventListener('input', (e) => { flight.progress = +e.target.value 
 document.querySelectorAll('input[name=dir]').forEach((r) => r.addEventListener('change', (e) => { flight.dir = e.target.value; buildProfile(); restartFlight(); }));
 function syncPlay() { $('play').textContent = flight.playing ? '일시정지' : '재생'; }
 function restartFlight() {
-  flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; flight.ended = false; flight.legBase = 0;
+  flight.progress = 0; flight.departure = state.time; flight.waitUntil = 0; flight.ended = false;
   if (flight.dir === 'round') flight.leg = 'out';
   $('endcard').hidden = true;
   buildProfile(); drawScene();
@@ -2882,7 +2762,7 @@ function openFor(a, b) {
   return fastCache.get(key);
 }
 // 닫힌 영공
-let CLOSED_FEATURES = null, BLOCKED = null, ZONE_KEY = '', ZONE_FEATS = null, LEGS = null, TY_RAW = null;
+let CLOSED_FEATURES = null, BLOCKED = null, ZONE_KEY = '', ZONE_FEATS = null;
 // 실제로 지나가기 어려운 하늘 (2026년 12월 기준, 나라 전체로 단순화)
 const ZONES = {
   ru: { name: '러시아·우크라이나·벨라루스', ids: ['643', '804', '112'] },
@@ -2890,84 +2770,52 @@ const ZONES = {
   etc: { name: '예멘·수단·리비아·아프가니스탄', ids: ['887', '729', '434', '004'] },
 };
 const BLOCKED_CACHE = new Map(), MASK_CACHE = new Map();
-const zoneNames = () => Object.keys(ZONES).filter((z) => state.zones[z]).map((z) => ZONES[z].name).concat(activeTyphoon() ? [`태풍 ${activeTyphoon().name}`] : []);
-function activeTyphoon() { return TYPHOONS.find((t) => t.id === state.typhoon.id) || null; }
-// 왕복하는 동안(가는 편 + 2시간 + 오는 편) 태풍이 지나갈 위험 구역
-function typhoonWindow() {
-  if (!activeTyphoon()) return 0;
-  return Math.ceil(openFor(ORIGIN, DEST).hours + 2 + openFor(DEST, ORIGIN).hours);
-}
+const zoneNames = () => Object.keys(ZONES).filter((z) => state.zones[z]).map((z) => ZONES[z].name);
 function applyZones() {
   const on = Object.keys(ZONES).filter((z) => state.zones[z]);
-  const ty = activeTyphoon();
-  state.closed = on.length > 0 || !!ty;
-  LEGS = null; TY_RAW = null;
-  // 태풍: 가는 편은 [출발, 도착], 오는 편은 [도착 + 2시간, 다시 도착] 동안 태풍이 지나갈 자리만 피함
-  const To = ty ? openFor(ORIGIN, DEST).hours : 0, Tb = ty ? openFor(DEST, ORIGIN).hours : 0, h = state.typhoon.h;
-  ZONE_KEY = on.join('+') + (ty ? `|ty:${ty.id}:${Math.round(h)}:${ORIGIN.code}-${DEST.code}` : '');
+  state.closed = on.length > 0;
+  ZONE_KEY = on.join('+');
   if (!ZONE_FEATS) { BLOCKED = null; CLOSED_FEATURES = null; return; }
   const feats = on.flatMap((z) => ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean));
   CLOSED_FEATURES = { type: 'FeatureCollection', features: feats.map((f) => f.feature) };
-  if (!state.closed) { BLOCKED = null; return; }
-  // 나라를 감싸는 네모(경계 상자) 밖이면 바로 '아님'으로 처리해서 빠르게
-  const insideOf = (fs) => (lon, lat) => fs.some((f) => lat >= f.b[0][1] && lat <= f.b[1][1]
-    && (f.b[0][0] <= f.b[1][0] ? lon >= f.b[0][0] && lon <= f.b[1][0] : lon >= f.b[0][0] || lon <= f.b[1][0])
-    && d3.geoContains(f.feature, [lon, lat]));
-  const zin = insideOf(feats);
-  // 묶음마다 촘촘한 격자를 한 번만 만들고, 켠 묶음끼리 합침
-  const zoneMask = () => {
+  if (!on.length) { BLOCKED = null; return; }
+  if (!BLOCKED_CACHE.has(ZONE_KEY)) {
+    // 나라를 감싸는 네모(경계 상자) 밖이면 바로 '아님'으로 처리해서 빠르게
+    const insideOf = (fs) => (lon, lat) => fs.some((f) => lat >= f.b[0][1] && lat <= f.b[1][1]
+      && (f.b[0][0] <= f.b[1][0] ? lon >= f.b[0][0] && lon <= f.b[1][0] : lon >= f.b[0][0] || lon <= f.b[1][0])
+      && d3.geoContains(f.feature, [lon, lat]));
+    // 묶음마다 촘촘한 격자를 한 번만 만들고, 켠 묶음끼리 합침
     const masks = on.map((z) => {
       if (!MASK_CACHE.has(z)) MASK_CACHE.set(z, fineMask(insideOf(ZONES[z].ids.map((id) => ZONE_FEATS.get(id)).filter(Boolean))));
       return MASK_CACHE.get(z);
     });
-    if (!masks.length) return null;
-    const u = masks[0].slice(); for (const m of masks.slice(1)) for (let i = 0; i < u.length; i++) u[i] |= m[i];
-    return u;
-  };
-  const build = (key, tyIn) => {
-    if (!BLOCKED_CACHE.has(key)) {
-      if (BLOCKED_CACHE.size > 30) BLOCKED_CACHE.clear();
-      const zm = zoneMask();
-      let mask;
-      if (tyIn) { mask = fineMask(tyIn); if (zm) for (let i = 0; i < mask.length; i++) mask[i] |= zm[i]; } else mask = zm;
-      BLOCKED_CACHE.set(key, makeBlocked((lon, lat) => zin(lon, lat) || (tyIn ? tyIn(lon, lat) : false), mask));
-    }
-    return BLOCKED_CACHE.get(key);
-  };
-  if (!ty) { BLOCKED = build(ZONE_KEY, null); return; }
-  // 공항 주변 150km는 열어 둠 (태풍이 공항 가까이 와도 출발·도착은 할 수 있다고 보고 계산, 대신 경고를 띄움)
-  const near = (lon, lat) => [ORIGIN, DEST].some((p) => d3.geoDistance([lon, lat], [p.lon, p.lat]) * 6371 < 150);
-  const legIn = (h0, h1) => { const c = circlesContain(sweptCircles(ty, h0, h1)); return (lon, lat) => !near(lon, lat) && c(lon, lat); };
-  TY_RAW = circlesContain(sweptCircles(ty, h, h + To + 2 + Tb));
-  LEGS = { out: build(ZONE_KEY + '|out', legIn(h, h + To + 0.5)), back: build(ZONE_KEY + '|back', legIn(h + To + 2, h + To + 2 + Tb + 0.5)) };
-  BLOCKED = LEGS.out;
+    const union = masks[0].slice(); for (const m of masks.slice(1)) for (let i = 0; i < union.length; i++) union[i] |= m[i];
+    BLOCKED_CACHE.set(ZONE_KEY, makeBlocked(insideOf(feats), union));
+  }
+  BLOCKED = BLOCKED_CACHE.get(ZONE_KEY);
 }
-// 방향마다 피해야 할 하늘 (태풍은 시간에 따라 움직이므로 가는 편과 오는 편이 다름)
-const blockedFor = (a) => (LEGS ? (a.code === ORIGIN.code ? LEGS.out : LEGS.back) : BLOCKED);
 function closedFor(a, b) {
-  const BL = blockedFor(a);
-  if (!BL) return null;
+  if (!BLOCKED) return null;
   const key = ['closed', ZONE_KEY, a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
   if (!fastCache.has(key)) {
     // 영공이 열려 있을 때의 가장 빠른 길이 닫힌 하늘을 지나지 않으면 그 길을 그대로 쓴다
     const open = openFor(a, b);
-    const free = open.points.every((p) => !BL.contains(((p.lon + 540) % 360) - 180, p.lat));
-    fastCache.set(key, free ? open : (avoidRoute(a, b, state.tas, windFn(), altitudeFactor(state.alt), BL) || 'none'));
+    const free = open.points.every((p) => !BLOCKED.contains(((p.lon + 540) % 360) - 180, p.lat));
+    fastCache.set(key, free ? open : (avoidRoute(a, b, state.tas, windFn(), altitudeFactor(state.alt), BLOCKED) || 'none'));
   }
   const r = fastCache.get(key);
   return r === 'none' ? null : r;
 }
 // 닫힌 하늘을 지나는지
 const lonN = (lon) => ((lon + 540) % 360) - 180;
-const crosses = (pts, BL = BLOCKED) => !!BL && pts.some((p) => BL.contains(lonN(p.lon), p.lat));
+const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lon), p.lat));
 // 영공이 닫혔을 때의 최단 경로: 닫힌 하늘을 지나면, 바람이 없다고 보고(= 거리만 따져서) 돌아가는 가장 짧은 길
 function shortPts(a, b, n = 200, closed = state.closed) {
   const pts = shapePoints(a, b, n);
-  const BL = blockedFor(a);
-  if (!(closed && BL)) return pts;
+  if (!(closed && BLOCKED)) return pts;
   const key = ['short', ZONE_KEY, a.code, b.code, state.alt, state.tas].join('|');
   if (!fastCache.has(key)) {
-    fastCache.set(key, crosses(pts, BL) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BL) || 'free') : 'free');
+    fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
   }
   const r = fastCache.get(key);
   return r === 'free' ? pts : r.points;
@@ -2976,7 +2824,7 @@ function shortPts(a, b, n = 200, closed = state.closed) {
 function unsafePts(a, b) {
   if (!(state.closed && BLOCKED)) return null;
   const p = state.routeMode === 'fast' ? openFor(a, b).points : shapePoints(a, b, 200);
-  return crosses(p, blockedFor(a)) ? p : null;
+  return crosses(p) ? p : null;
 }
 // 지금 규칙(영공 닫힘/열림)에서의 가장 빠른 길
 function fastFor(a, b) {
@@ -3056,7 +2904,6 @@ function drawFlat() {
   if (land) flat.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) flat.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   if (COUNTRIES) flat.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.6).attr('stroke-linejoin', 'round');
-  if (activeTyphoon()) drawTyphoon(flat, flatProj, path, activeTyphoon(), state.typhoon.h, typhoonWindow());
   drawNight(flat.append('g').attr('class', 'night'), path, sunAt(new Date(state.time)), 0.32, 0.5);
   flatWind = state.showWind ? windLayer(flat, { width: 1.3 }) : null;
   flat.append('path').attr('d', toXY(st)).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
@@ -3091,7 +2938,6 @@ function drawGlobe() {
   if (land) globe.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) globe.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   if (COUNTRIES) globe.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.5).attr('stroke-linejoin', 'round');
-  if (activeTyphoon()) drawTyphoon(globe, globeProj, path, activeTyphoon(), state.typhoon.h, typhoonWindow(), { label: false, visible: (lo, la) => d3.geoDistance([lo, la], [-rot[0], -rot[1]]) < Math.PI / 2 });
   drawNight(globe.append('g'), path, sun, 0.4);
   globeWind = state.showWind ? windLayer(globe, { width: 1.2 }) : null;
   drawWindLayers();
@@ -3176,7 +3022,6 @@ function tick(now) {
         if (flight.dir === 'round' && flight.leg === 'out') {
           // 왕복: 도착하고 2시간 뒤 같은 비행기로 돌아옴
           const arrive = flight.departure + flight.profile.total * 3600000;
-          flight.legBase = flight.profile.total + 2;
           flight.leg = 'back'; buildProfile();
           flight.progress = 0; flight.departure = arrive + 2 * 3600000; flight.waitUntil = 0;
         } else if (!flight.ended) {
@@ -3201,7 +3046,6 @@ function tick(now) {
 // ---------- 결과 ----------
 function update() {
   WIND_NOW = null;
-  if (activeTyphoon()) applyZones();
   const d = DEST;
   $('tasVal').textContent = `${state.tas} km/h`;
   $('windVal').textContent = `${state.jet} km/h`;
@@ -3230,13 +3074,11 @@ function update() {
     : `<dt class="fast">영공이 닫혔을 때</dt><dd class="fast"><small>${BLOCKED ? '출발지나 도착지가 닫힌 영공 안에 있어 계산할 수 없습니다.' : '지도 데이터를 불러오는 중입니다.'}</small></dd>`}`}`;
 
   if (BLOCKED) {
-    const hit = crosses(shapePoints(ORIGIN, DEST, 120), blockedFor(ORIGIN)) || crosses(shapePoints(DEST, ORIGIN, 120), blockedFor(DEST)) || crosses(openFor(ORIGIN, DEST).points, blockedFor(ORIGIN)) || crosses(openFor(DEST, ORIGIN).points, blockedFor(DEST));
-    const inZone = [ORIGIN, DEST].find((a) => state.closed && CLOSED_FEATURES && CLOSED_FEATURES.features.some((f) => d3.geoContains(f, [a.lon, a.lat])));
-    const tyAirport = TY_RAW ? [ORIGIN, DEST].find((a) => TY_RAW(lonN(a.lon), a.lat)) : null;
+    const hit = crosses(shapePoints(ORIGIN, DEST, 120)) || crosses(openFor(ORIGIN, DEST).points) || crosses(openFor(DEST, ORIGIN).points);
+    const inZone = [ORIGIN, DEST].find((a) => state.closed && BLOCKED.contains(lonN(a.lon), a.lat));
     $('closedHint').innerHTML = !state.closed ? ''
       : inZone ? `<b class="rose">${inZone.name} 공항이 닫힌 하늘 안에 있어서 우회 경로를 계산할 수 없습니다.</b>`
-      : hit ? `<b class="rose">이 노선은 위험한 하늘(${zoneNames().join(", ")})을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.${tyAirport ? ` <b class="rose">다만 ${tyAirport.name} 공항이 태풍 폭풍 반경 안에 들어가는 때가 있어서, 실제로는 결항되거나 늦춰질 수 있습니다.</b>` : ''}`
-      : activeTyphoon() && !Object.values(state.zones).some(Boolean) ? `<b>지금 고른 순간의 태풍 ${activeTyphoon().name}은(는) 이 노선(${ORIGIN.name}–${DEST.name})을 막지 않습니다.</b> 위의 슬라이더로 태풍의 시점을 바꾸거나, 태풍 아래의 가까운 노선 버튼을 눌러 보세요.`
+      : hit ? `<b class="rose">이 노선은 닫힌 하늘(${zoneNames().join(', ')})을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
       : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 이런 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button> <button type="button" data-to="IST">이스탄불</button> <button type="button" data-to="DXB">두바이</button>`;
     $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
   }

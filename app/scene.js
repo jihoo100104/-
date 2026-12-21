@@ -2,7 +2,6 @@
 import { bearing, destinationPoint, sunAt, nightLayers } from './geo.js';
 import { windPaths, windLayer, windOnPlane } from './wind.js';
 import { drawCountryLabels } from './countries.js';
-import { drawTyphoon, typhoonAt, tyTimeText } from './typhoon.js';
 
 const W = 960, H = 540;
 const GLOBE = { cx: 480, cy: 900, r: 750 }; // 지구 중심을 화면 아래에 두어 둥근 지평선이 보이게 함
@@ -114,12 +113,6 @@ export function createScene(svgEl, hudEl, env = {}) {
       const hudBox = hr.width ? [(hr.left - sr.left) * k - 6, (hr.top - sr.top) * k - 6, (hr.right - sr.left) * k + 6, (hr.bottom - sr.top) * k + 6] : [0, 0, 380, 240];
       drawCountryLabels(world, cinfo, proj, { box: [W, H], size: 13, fill: '#eef3e6', halo: '#1b2a1a', avoid: [hudBox], visible: (lo, la) => d3.geoDistance([lo, la], cc) < Math.PI / 2 - 0.12 });
     }
-    // 태풍: 비행하는 동안 실제 기록대로 움직임
-    const tyNow = env.typhoon ? env.typhoon(t) : null;
-    if (tyNow) {
-      const cc2 = [center.lon, center.lat];
-      drawTyphoon(world, proj, path, tyNow.ty, tyNow.h, 0, { dark: true, spin: (tyNow.h * 360) % 360, visible: (lo, la) => d3.geoDistance([lo, la], cc2) < Math.PI / 2 - 0.02 });
-    }
     const windAt = env.windAt ? env.windAt() : null;
     if (windAt && env.parts && env.show && env.show()) {
       const c = [center.lon, center.lat];
@@ -220,7 +213,6 @@ export function createScene(svgEl, hudEl, env = {}) {
       <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
       <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>
       <span>${Math.abs(wp.cross) < 15 ? '옆바람이 거의 없음' : `<b class="crossc">옆바람 ${Math.round(Math.abs(wp.cross))} km/h → ${wp.cross > 0 ? '오른쪽' : '왼쪽'}으로 밀림</b> · 기수를 ${wp.cross > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(crab).toFixed(0)}° 틀어 경로 유지`}</span>
-      ${tyNow && typhoonAt(tyNow.ty, tyNow.h) ? (() => { const ts = typhoonAt(tyNow.ty, tyNow.h), dk = d3.geoDistance([ts.lon, ts.lat], [pos.lon, pos.lat]) * 6371; return `<span class="${dk < ts.dangerKm + 150 ? 'headc' : ''}">태풍 ${tyNow.ty.name} 중심까지 ${Math.round(dk).toLocaleString('ko-KR')} km (폭풍 반경 ${Math.round(ts.dangerKm)} km) · 실제 ${tyTimeText(ts.time)}의 모습</span>`; })() : ''}
       <span>아래 지역: ${day ? '낮' : '밤'} · ${now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (한국 시간)</span>`;
   }
 
