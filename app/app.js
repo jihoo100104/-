@@ -627,10 +627,10 @@ resetGlobe();
 update();
 drawTime(true);
 requestAnimationFrame(tick);
-d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')
+d3.json('data/land-110m.json')
   .then((topo) => { land = topojson.feature(topo, topo.objects.land); scene.setLand(land); update(); })
   .catch(() => { /* 지도 데이터를 못 받아도 계산은 그대로 동작 */ });
-d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
+d3.json('data/countries-110m.json')
   .then((topo) => {
     const want = new Set(Object.values(ZONES).flatMap((z) => z.ids));
     ZONE_FEATS = new Map(topojson.feature(topo, topo.objects.countries).features
