@@ -247,3 +247,109 @@ export function fastestRoute(a, b, tas, windAt, factor = 1) {
   const prof = flightProfile(points, tas, windAt, greatCircleKm, factor);
   return { A: best.A, B: best.B, points: unwrap(points), hours: prof.total, km: prof.totalKm, profile: prof };
 }
+
+// ⑩ 닫힌 하늘(금지 구역)을 피하는 가장 빠른 길
+//  지구 표면을 위도·경도 1.5° 간격의 격자로 나누고, 금지 구역 안의 점은 지우고,
+//  남은 점들을 잇는 길 중 '비행시간'이 가장 짧은 길을 다익스트라 방법으로 찾는다.
+//  그다음 지그재그를 펴서(가능하면 점을 건너뛰어) 실제 항로처럼 매끄럽게 만든다.
+const STEP = 1.5, LAT0 = -60, LAT1 = 88;
+const NLAT = Math.round((LAT1 - LAT0) / STEP) + 1, NLON = Math.round(360 / STEP);
+const idx = (i, j) => i * NLON + (((j % NLON) + NLON) % NLON);
+const node = (k) => ({ lat: LAT0 + Math.floor(k / NLON) * STEP, lon: -180 + (k % NLON) * STEP });
+
+// contains(lon, lat) → true면 금지. 격자 한 칸 둘레까지 막아서 경계에 붙어 가지 않게 함
+export function makeBlocked(contains) {
+  const raw = new Uint8Array(NLAT * NLON);
+  for (let k = 0; k < raw.length; k++) { const p = node(k); raw[k] = contains(p.lon, p.lat) ? 1 : 0; }
+  const grid = new Uint8Array(raw.length);
+  for (let i = 0; i < NLAT; i++) for (let j = 0; j < NLON; j++) {
+    let b = 0;
+    for (let di = -1; di <= 1 && !b; di++) for (let dj = -1; dj <= 1 && !b; dj++) {
+      const ii = i + di; if (ii < 0 || ii >= NLAT) continue;
+      b = raw[idx(ii, j + dj)];
+    }
+    grid[idx(i, j)] = b;
+  }
+  const at = (lat, lon) => {
+    const i = Math.round((lat - LAT0) / STEP), j = Math.round((lon + 180) / STEP);
+    if (i < 0 || i >= NLAT) return false;
+    return raw[idx(i, j)] === 1;
+  };
+  return { grid, at, contains };
+}
+
+function segFree(a, b, blocked) {
+  const d = greatCircleKm(a, b), n = Math.max(2, Math.ceil(d / 60));
+  const pts = greatCirclePoints(a, b, n);
+  return pts.every((p) => !blocked.contains(p.lon, p.lat));
+}
+
+function segTime(a, b, tas, windAt, factor) {
+  const d = greatCircleKm(a, b) * factor;
+  const m = greatCirclePoints(a, b, 2)[1];
+  const along = windAt(m.lat, m.lon) * Math.sin(rad(bearing(a, b)));
+  return d / Math.max(100, tas + along);
+}
+
+export function avoidRoute(a, b, tas, windAt, factor, blocked) {
+  if (blocked.contains(a.lon, a.lat) || blocked.contains(b.lon, b.lat)) return null;
+  const N = NLAT * NLON, START = N, GOAL = N + 1;
+  const dist = new Float64Array(N + 2).fill(Infinity), prev = new Int32Array(N + 2).fill(-1);
+  const ptOf = (k) => (k === START ? a : k === GOAL ? b : node(k));
+  // 출발·도착 공항을 주변 격자점(약 400km 안)과 잇기
+  const near = (p) => {
+    const out = [], i0 = Math.round((p.lat - LAT0) / STEP), j0 = Math.round((p.lon + 180) / STEP);
+    for (let di = -3; di <= 3; di++) for (let dj = -6; dj <= 6; dj++) {
+      const i = i0 + di; if (i < 0 || i >= NLAT) continue;
+      const k = idx(i, j0 + dj); if (blocked.grid[k]) continue;
+      if (greatCircleKm(p, node(k)) < 400) out.push(k);
+    }
+    return out;
+  };
+  const goalNear = new Set(near(b));
+  // 작은 이진 힙
+  const heap = []; const push = (k, d) => { heap.push([d, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  dist[START] = 0; push(START, 0);
+  const MOVES = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]];
+  while (heap.length) {
+    const [d, k] = pop();
+    if (d > dist[k]) continue;
+    if (k === GOAL) break;
+    const p = ptOf(k);
+    let nbrs;
+    if (k === START) nbrs = near(a);
+    else {
+      const i = Math.floor(k / NLON), j = k % NLON;
+      nbrs = [];
+      for (const [di, dj] of MOVES) { const ii = i + di; if (ii < 0 || ii >= NLAT) continue; const kk = idx(ii, j + dj); if (!blocked.grid[kk]) nbrs.push(kk); }
+      if (goalNear.has(k)) nbrs.push(GOAL);
+    }
+    for (const kk of nbrs) {
+      const nd = d + segTime(p, ptOf(kk), tas, windAt, factor);
+      if (nd < dist[kk]) { dist[kk] = nd; prev[kk] = k; push(kk, nd); }
+    }
+  }
+  if (!isFinite(dist[GOAL])) return null;
+  let path = []; for (let k = GOAL; k !== -1; k = prev[k]) path.push(ptOf(k)); path.reverse();
+  // 지그재그 펴기: 앞으로 건너뛰어도 금지 구역을 지나지 않고 시간이 늘지 않으면 건너뜀
+  const smooth = [path[0]]; let i = 0;
+  while (i < path.length - 1) {
+    let best = i + 1;
+    for (let j = Math.min(path.length - 1, i + 40); j > i + 1; j--) {
+      if (!segFree(path[i], path[j], blocked)) continue;
+      let tDirect = segTime(path[i], path[j], tas, windAt, factor), tPath = 0;
+      for (let q = i; q < j; q++) tPath += segTime(path[q], path[q + 1], tas, windAt, factor);
+      if (tDirect <= tPath * 1.002) { best = j; break; }
+    }
+    smooth.push(path[best]); i = best;
+  }
+  // 선분마다 대원으로 촘촘하게
+  let pts = [smooth[0]];
+  for (let q = 0; q < smooth.length - 1; q++) {
+    const n = Math.max(2, Math.ceil(greatCircleKm(smooth[q], smooth[q + 1]) / 80));
+    pts = pts.concat(greatCirclePoints(smooth[q], smooth[q + 1], n).slice(1));
+  }
+  const prof = flightProfile(pts, tas, windAt, greatCircleKm, factor);
+  return { points: unwrap(pts), hours: prof.total, km: prof.totalKm, profile: prof, waypoints: smooth };
+}

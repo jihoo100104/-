@@ -3,7 +3,7 @@ import { AIRPORTS } from './airports.js';
 import {
   greatCircleKm, greatCirclePoints, mapStraightKm, mapStraightPoints,
   ellipsoidKm, ellipsoidPoints, altitudeFactor, sunAt, spaceView, rotationSpeedKmh, EARTH,
-  flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute,
+  flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute, makeBlocked, avoidRoute,
 } from './geo.js';
 import { createScene } from './scene.js';
 
@@ -25,10 +25,10 @@ const AP = AIRPORTS.map(([code, full, city, cc, lat, lon, ko]) => ({ code, full,
 const BY_CODE = new Map(AP.map((a) => [a.code, a]));
 const apLabel = (a) => `${a.name} (${a.code}) · ${countryName(a.cc)}`;
 // 노선 비교표에 넣을 대표 목적지
-const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
+const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'HEL', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
 
 const nowMonth = new Date().getMonth() + 1;
-const state = { routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
+const state = { closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
 const flight = { dir: 'out', progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
@@ -122,6 +122,7 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 $('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && flight.progress >= 1) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
+$('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); });
 document.querySelectorAll('input[name=rmode]').forEach((r) => r.addEventListener('change', (e) => { state.routeMode = e.target.value; buildProfile(); restartFlight(); }));
 scene.onModeChange((m) => { $('follow').disabled = m === 'follow'; });
 $('dur').addEventListener('change', (e) => { flight.duration = +e.target.value; });
@@ -161,13 +162,31 @@ const shapePoints = (a, b, n) => (state.shape === 'wgs84' ? ellipsoidPoints(a, b
 
 // 가장 빠른 길 (설정이 같으면 다시 계산하지 않음)
 const fastCache = new Map();
-function fastFor(a, b) {
-  const key = [a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
+function openFor(a, b) {
+  const key = ['open', a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
   if (!fastCache.has(key)) {
-    if (fastCache.size > 400) fastCache.clear();
+    if (fastCache.size > 600) fastCache.clear();
     fastCache.set(key, fastestRoute(a, b, state.tas, windFn(), altitudeFactor(state.alt)));
   }
   return fastCache.get(key);
+}
+// 닫힌 영공
+let CLOSED_FEATURES = null, BLOCKED = null;
+function closedFor(a, b) {
+  if (!BLOCKED) return null;
+  const key = ['closed', a.code, b.code, state.tas, state.jet, state.month, state.alt].join('|');
+  if (!fastCache.has(key)) {
+    // 영공이 열려 있을 때의 가장 빠른 길이 닫힌 하늘을 지나지 않으면 그 길을 그대로 쓴다
+    const open = openFor(a, b);
+    const free = open.points.every((p) => !BLOCKED.contains(((p.lon + 540) % 360) - 180, p.lat));
+    fastCache.set(key, free ? open : (avoidRoute(a, b, state.tas, windFn(), altitudeFactor(state.alt), BLOCKED) || 'none'));
+  }
+  const r = fastCache.get(key);
+  return r === 'none' ? null : r;
+}
+// 지금 규칙(영공 닫힘/열림)에서의 가장 빠른 길
+function fastFor(a, b) {
+  return (state.closed && closedFor(a, b)) || openFor(a, b);
 }
 
 // 한 노선의 모든 숫자
@@ -226,6 +245,7 @@ function drawFlat() {
   flat.append('rect').attr('width', 640).attr('height', 400).attr('fill', 'var(--sea)').attr('rx', 10);
   flat.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#cfd8e3').attr('stroke-width', 0.6);
   if (land) flat.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
+  if (CLOSED_FEATURES && state.closed) flat.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   flat.append('path').attr('class', 'night').datum(nightCircle(sunAt(new Date(state.time)))).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.28);
   flat.append('path').attr('d', toXY(st)).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
   flat.append('path').attr('d', toXY(gc)).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
@@ -249,6 +269,7 @@ function drawGlobe() {
   globe.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', 'var(--sea)').attr('stroke', '#b9c4d2');
   globe.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#cfd8e3').attr('stroke-width', 0.6);
   if (land) globe.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
+  if (CLOSED_FEATURES && state.closed) globe.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   globe.append('path').datum(nightCircle(sun)).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.35);
   globe.append('path').datum({ type: 'LineString', coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]] }).attr('d', path).attr('fill', 'none').attr('stroke', '#e0a030').attr('stroke-width', 1);
   globe.append('path').datum(asLine(mapStraightPoints(ORIGIN, d, 400))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
@@ -333,14 +354,19 @@ function update() {
     <dt>실제 지구 모양 위의 최단 경로</dt><dd>${km(r.ell)}</dd>
     <dt>순항 고도 ${state.alt}km에서 실제로 나는 거리</dt><dd>${km(r.flown)}</dd>`;
   const slower = r.back > r.out ? '오는 편' : '가는 편';
-  const fo = fastFor(ORIGIN, d), fb = fastFor(d, ORIGIN);
+  const oo = openFor(ORIGIN, d), ob = openFor(d, ORIGIN), co = closedFor(ORIGIN, d), cb = closedFor(d, ORIGIN);
   $('time').innerHTML = `
     <dt>바람이 없을 때</dt><dd>${hm(r.flown / state.tas)}</dd>
     <dt>${ORIGIN.name} → ${d.name}</dt><dd>${hm(r.out)}</dd>
     <dt>${d.name} → ${ORIGIN.name}</dt><dd>${hm(r.back)}</dd>
     <dt>왕복 시간 차이</dt><dd>${hm(Math.abs(r.back - r.out))} (${slower}이 더 오래 걸림)</dd>
-    <dt class="fast">가장 빠른 길 · 가는 편</dt><dd class="fast">${hm(fo.hours)} <small>(최단 경로보다 ${minutes(fo.hours - r.out)}, 거리 ${signedKm(fo.km - r.flown)})</small></dd>
-    <dt class="fast">가장 빠른 길 · 오는 편</dt><dd class="fast">${hm(fb.hours)} <small>(최단 경로보다 ${minutes(fb.hours - r.back)}, 거리 ${signedKm(fb.km - r.flown)})</small></dd>`;
+    ${!state.closed ? `<dt class="fast">가장 빠른 길 · 가는 편</dt><dd class="fast">${hm(oo.hours)} <small>(최단 경로보다 ${minutes(oo.hours - r.out)}, 거리 ${signedKm(oo.km - r.flown)})</small></dd>
+    <dt class="fast">가장 빠른 길 · 오는 편</dt><dd class="fast">${hm(ob.hours)} <small>(최단 경로보다 ${minutes(ob.hours - r.back)}, 거리 ${signedKm(ob.km - r.flown)})</small></dd>`
+    : `<dt>영공이 열려 있을 때 가장 빠른 길 · 가는 편</dt><dd>${hm(oo.hours)} <small>(거리 ${km(oo.km)})</small></dd>
+    <dt>영공이 열려 있을 때 가장 빠른 길 · 오는 편</dt><dd>${hm(ob.hours)} <small>(거리 ${km(ob.km)})</small></dd>
+    ${co && cb ? `<dt class="fast">영공이 닫혔을 때 우회 · 가는 편</dt><dd class="fast">${hm(co.hours)} <small>(열려 있을 때보다 ${minutes(co.hours - oo.hours)}, 거리 ${signedKm(co.km - oo.km)})</small></dd>
+    <dt class="fast">영공이 닫혔을 때 우회 · 오는 편</dt><dd class="fast">${hm(cb.hours)} <small>(열려 있을 때보다 ${minutes(cb.hours - ob.hours)}, 거리 ${signedKm(cb.km - ob.km)})</small></dd>`
+    : `<dt class="fast">영공이 닫혔을 때</dt><dd class="fast"><small>${BLOCKED ? '출발지나 도착지가 닫힌 영공 안에 있어 계산할 수 없습니다.' : '지도 데이터를 불러오는 중입니다.'}</small></dd>`}`}`;
 
   buildProfile();
   drawScene();
@@ -363,10 +389,14 @@ function drawBudget(d, r) {
   const windOut = r.out - r.flown / v, windBack = r.back - r.flown / v;
   const rows = items.map((it) => ({ ...it, h: it.dKm / v }));
   rows.push({ name: `지구의 바람 · 가는 편`, h: windOut, why: '' });
-  const fo = fastFor(ORIGIN, d), fb = fastFor(d, ORIGIN);
   rows.push({ name: `지구의 바람 · 오는 편`, h: windBack, why: '동서로 오가는 노선에서는 바람이 다른 요소보다 훨씬 크게 비행시간을 바꿉니다. 그래서 실제 항로는 최단 경로보다 바람을 우선합니다.' });
-  rows.push({ name: '가장 빠른 길로 바꾸면 · 가는 편', h: fo.hours - r.out, why: '' });
-  rows.push({ name: '가장 빠른 길로 바꾸면 · 오는 편', h: fb.hours - r.back, why: '거리는 조금 늘어나도, 뒷바람이 강한 곳은 찾아가고 맞바람이 강한 곳은 피해서 시간을 줄입니다.' });
+  const oo = openFor(ORIGIN, d), ob = openFor(d, ORIGIN), co = state.closed && closedFor(ORIGIN, d), cb = state.closed && closedFor(d, ORIGIN);
+  rows.push({ name: '바람을 타는 가장 빠른 길로 바꾸면 · 가는 편', h: oo.hours - r.out, why: '' });
+  rows.push({ name: '바람을 타는 가장 빠른 길로 바꾸면 · 오는 편', h: ob.hours - r.back, why: '거리는 조금 늘어나도, 뒷바람이 강한 곳은 찾아가고 맞바람이 강한 곳은 피해서 시간을 줄입니다.' });
+  if (co && cb) {
+    rows.push({ name: '영공이 닫혀 돌아가면 · 가는 편', h: co.hours - oo.hours, why: '' });
+    rows.push({ name: '영공이 닫혀 돌아가면 · 오는 편', h: cb.hours - ob.hours, why: '닫힌 하늘을 피하는 길 중에서도 바람을 고려해 가장 빠른 길을 고른 결과입니다. 그래도 지구 모양이나 고도보다 훨씬 큰 차이가 납니다.' });
+  }
   const max = Math.max(...rows.map((x) => Math.abs(x.h)), 1e-9);
   $('budget').innerHTML = rows.map((x) => `
     <div class="brow">
@@ -419,10 +449,10 @@ function drawTable() {
     const r = routeNumbers(d);
     return `<tr class="${i === 0 ? 'current' : ''}" data-code="${d.code}">
       <td>${d.name}</td><td>${routeKind(ORIGIN, d)}</td><td>${km(r.flown)}</td><td>${km(r.map)}</td>
-      <td>${hm(r.out)}</td><td>${hm(r.back)}</td><td>${hm(Math.abs(r.back - r.out))}</td><td class="fastcell">…</td><td class="fastcell">…</td></tr>`;
+      <td>${hm(r.out)}</td><td>${hm(r.back)}</td><td>${hm(Math.abs(r.back - r.out))}</td><td class="fastcell">…</td><td class="fastcell">…</td>${state.closed ? '<td class="fastcell">…</td><td class="fastcell">…</td>' : ''}</tr>`;
   }).join('');
   $('table').innerHTML = `<tr><th>목적지</th><th>방향</th><th>최단 경로 (설정 반영)</th><th>지도 직선 거리</th>
-    <th>가는 편</th><th>오는 편</th><th>차이</th><th>가장 빠른 길 가는 편</th><th>가장 빠른 길 오는 편</th></tr>${rows}`;
+    <th>가는 편</th><th>오는 편</th><th>차이</th><th>가장 빠른 길 가는 편</th><th>가장 빠른 길 오는 편</th>${state.closed ? '<th>영공 닫힘 · 가는 편</th><th>영공 닫힘 · 오는 편</th>' : ''}</tr>${rows}`;
   // 가장 빠른 길은 계산이 조금 걸려서, 입력이 멈춘 뒤 한 줄씩 채움
   clearTimeout(drawTable.timer);
   drawTable.timer = setTimeout(() => {
@@ -430,7 +460,11 @@ function drawTable() {
     const step = () => {
       const tr = rowsEl.shift(); if (!tr) return;
       const d = BY_CODE.get(tr.dataset.code), cells = tr.querySelectorAll('.fastcell');
-      cells[0].textContent = hm(fastFor(ORIGIN, d).hours); cells[1].textContent = hm(fastFor(d, ORIGIN).hours);
+      cells[0].textContent = hm(openFor(ORIGIN, d).hours); cells[1].textContent = hm(openFor(d, ORIGIN).hours);
+      if (state.closed) {
+        const co = closedFor(ORIGIN, d), cb = closedFor(d, ORIGIN);
+        cells[2].textContent = co ? hm(co.hours) : '–'; cells[3].textContent = cb ? hm(cb.hours) : '–';
+      }
       setTimeout(step, 0);
     };
     step();
@@ -469,3 +503,15 @@ requestAnimationFrame(tick);
 d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')
   .then((topo) => { land = topojson.feature(topo, topo.objects.land); scene.setLand(land); update(); })
   .catch(() => { /* 지도 데이터를 못 받아도 계산은 그대로 동작 */ });
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
+  .then((topo) => {
+    const feats = topojson.feature(topo, topo.objects.countries).features.filter((f) => ['643', '804', '112'].includes(String(f.id)));
+    CLOSED_FEATURES = { type: 'FeatureCollection', features: feats };
+    $('closedNote').textContent = '닫힌 하늘을 격자로 나누는 중입니다…';
+    setTimeout(() => {
+      BLOCKED = makeBlocked((lon, lat) => feats.some((f) => d3.geoContains(f, [lon, lat])));
+      $('closedNote').textContent = '체크하면 붉은 구역(러시아·우크라이나·벨라루스)을 지나지 않는 길 중에서 바람까지 고려해 가장 빠른 길을 찾습니다. 체크를 끄면 영공이 열려 있던 2022년 이전과 같습니다.';
+      fastCache.clear(); update();
+    }, 30);
+  })
+  .catch(() => { $('closedNote').textContent = '나라 경계 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'; });

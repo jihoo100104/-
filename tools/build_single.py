@@ -23,7 +23,9 @@ land = (nm / 'world-atlas/land-110m.json').read_text(encoding='utf-8')
 
 code = '\n'.join(module(n) for n in ['geo.js', 'airports.js', 'scene.js', 'app.js'])
 code = re.sub(r"d3\.json\('[^']*land-110m\.json'\)", 'Promise.resolve(LAND_TOPO)', code)
-code = f'const LAND_TOPO = {land};\n' + code
+countries = (nm / 'world-atlas/countries-110m.json').read_text(encoding='utf-8')
+code = re.sub(r"d3\.json\('[^']*countries-110m\.json'\)", 'Promise.resolve(COUNTRIES_TOPO)', code)
+code = f'const LAND_TOPO = {land};\nconst COUNTRIES_TOPO = {countries};\n' + code
 
 html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>\n{css}\n</style>')
 scripts = re.compile(r'<script src="[^"]+"></script>\s*|<script type="module" src="app.js"></script>')

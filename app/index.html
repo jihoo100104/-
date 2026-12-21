@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가장 짧은 길이 가장 빠른 길일까? — 제트기류 항로 실험실</title>
-<meta name="claude:search" content="인천에서 출발하는 항공 노선의 대권항로와 평면 지도 위 직선을 비교하는 학습용 계산 프로그램입니다. 실제 지구 모양(WGS84 타원체), 순항 고도, 자전축 기울기와 실시간 자전, 낮과 밤을 반영하고, 제트기류 세기를 바꾸며 왕복 비행시간과 요소별 오차를 비교합니다. 메르카토르 지도와 우주에서 본 지구본, 노선 비교표로 구성된 학술제 탐구 도구입니다.">
+<meta name="claude:search" content="인천에서 출발하는 항공 노선의 대권항로와 평면 지도 위 직선을 비교하는 학습용 계산 프로그램입니다. 실제 지구 모양(WGS84 타원체), 순항 고도, 자전축 기울기와 실시간 자전, 낮과 밤, 러시아 영공 폐쇄에 따른 우회 항로를 반영하고, 제트기류 세기를 바꾸며 왕복 비행시간과 요소별 오차를 비교합니다. 메르카토르 지도와 우주에서 본 지구본, 노선 비교표로 구성된 학술제 탐구 도구입니다.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -56,6 +56,10 @@
       <ul id="toList" class="aplist" hidden></ul>
     </div>
     <p class="small muted">칸을 누르면 나라별(가나다순) 공항 목록이 열리고, 글자를 치면 바로 검색됩니다 (한국어·영어 도시 이름, 나라, 3글자 코드) · 전 세계 대형 공항 1,147곳 (OurAirports 자료)</p>
+  </div>
+  <div class="closedbox">
+    <label class="check big"><input id="closed" type="checkbox"> 러시아·우크라이나·벨라루스 영공 닫힘 <span class="muted">(2022년 이후 많은 항공사가 피해 가는 하늘)</span></label>
+    <p id="closedNote" class="small muted">지도 데이터를 불러오는 중입니다…</p>
   </div>
   <div class="windbox">
     <div class="windctl">
@@ -111,7 +115,7 @@
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편, 어두운 부분: 지금 밤인 지역</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫힌 영공, 어두운 부분: 지금 밤인 지역</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">

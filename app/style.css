@@ -1,6 +1,6 @@
 :root {
   --bg: #f4f1ea; --card: #fffdf8; --ink: #1d2433; --muted: #6b7280;
-  --line: #e2ddd2; --red: #d1495b; --blue: #2563c9; --orange: #e8873a; --green: #2a9d8f; --land: #d9d2c3; --sea: #e8eef5;
+  --line: #e2ddd2; --red: #d1495b; --blue: #2563c9; --orange: #e8873a; --green: #2a9d8f; --rose: #d6336c; --land: #d9d2c3; --sea: #e8eef5;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
@@ -104,3 +104,8 @@ button { cursor: pointer; }
 .windctl label b { color: var(--ink); }
 .windfig { margin: 0; }
 @media (max-width: 800px) { .maps, .results, .windbox { grid-template-columns: 1fr; } .routepick { grid-template-columns: 1fr; } #swap { justify-self: start; } }
+
+.rose { color: var(--rose); font-weight: 600; }
+.closedbox { margin: 4px 0 14px; padding: 12px 14px; border: 1px solid #f1c2d3; background: #fff5f8; border-radius: 10px; }
+.closedbox .big { font-size: 16px; font-weight: 600; }
+.closedbox p { margin: 6px 0 0; }
