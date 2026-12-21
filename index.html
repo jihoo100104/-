@@ -88,6 +88,7 @@ h1, h2 {text-shadow:0 0 34px rgba(160,140,255,0.38)}
 .dream {position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;background:radial-gradient(ellipse 900px 600px at 15% 20%,rgba(140,90,255,0.22),transparent 70%),radial-gradient(ellipse 800px 520px at 85% 95%,rgba(40,210,200,0.14),transparent 70%)}
 .brandname {font-family:"Noto Sans KR", Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:1px}
 
+#navbtns{position:fixed;right:18px;bottom:14px;display:flex;gap:10px;z-index:50}#navbtns button{width:54px;height:54px;border-radius:50%;border:1px solid rgba(180,170,255,.45);background:rgba(20,24,52,.7);color:#fff;font-size:34px;line-height:1;cursor:pointer;opacity:.55}#navbtns button:hover{opacity:1}
 </style></head><body>
 <div id="stage">
 <section id="cover" class="cover" lang="ko" data-transition="fade" data-transition-style="zoom 900ms">
@@ -586,6 +587,20 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
 });
 stage.addEventListener('click',e=>{ if(e.target.closest('iframe,a,video[controls]'))return; if(S[cur].id==='demo')return; (e.clientX<innerWidth*0.25)?show(cur-1):show(cur+1); });
+// 화면 버튼, 터치 넘기기, 시연 프로그램 안에서도 방향키·리모컨 동작
+const nav=document.createElement('div');nav.id='navbtns';
+nav.innerHTML='<button id="pv" aria-label="이전 슬라이드">‹</button><button id="nx" aria-label="다음 슬라이드">›</button>';
+document.body.appendChild(nav);
+document.getElementById('pv').onclick=e=>{e.stopPropagation();show(cur-1);};
+document.getElementById('nx').onclick=e=>{e.stopPropagation();show(cur+1);};
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50&&!(e.target.closest&&e.target.closest('iframe')))show(d<0?cur+1:cur-1);});
+function hookFrames(){document.querySelectorAll('iframe').forEach(f=>{try{const w=f.contentWindow;if(!w||w.__hooked)return;w.__hooked=true;
+  w.addEventListener('keydown',e=>{ if(['PageDown','PageUp'].includes(e.key)||(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();show(e.key==='PageDown'||e.key==='ArrowRight'?cur+1:cur-1);} });
+}catch(_){}});}
+setInterval(hookFrames,1000);
+
 addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1));
 show((parseInt(location.hash.slice(1))||1)-1);
 </script>
