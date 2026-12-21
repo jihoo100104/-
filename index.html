@@ -13,7 +13,7 @@ x-shape{display:block} x-shape[kind=ellipse]{border-radius:50%}
 a{color:inherit}
 #hud{position:fixed;right:18px;bottom:12px;font:14px/1 "Noto Sans KR",sans-serif;color:#9aa7bb;opacity:0;transition:opacity .4s}
 body:hover #hud{opacity:.8}
-:root {--space:#060912;--ink:#eef2f8;--mute:#9aa7bb;--line:#2b3754;--panel:#0b1221;--panel2:#111b30;--blue:#5aabff;--orange:#ff9a4a;--teal:#3fd8c2;--rose:#ff6f8f}
+:root {--space:#f5f8fc;--ink:#14233d;--mute:#5d6b82;--line:#d6dfeb;--panel:#ffffff;--panel2:#f1f5fb;--blue:#1d6fe0;--orange:#ee7417;--teal:#0e9e8a;--rose:#e23d66}
 @property --n {syntax:'<integer>';inherits:false;initial-value:0}
 body {font-family:"Noto Sans KR", Arial, sans-serif;line-height:1.45}
 section {padding:176px 128px 112px;background:var(--space);color:var(--ink);display:flex;flex-direction:column;gap:40px;font-size:32px}
@@ -23,7 +23,7 @@ section {padding:176px 128px 112px;background:var(--space);color:var(--ink);disp
 .nav {position:absolute;left:128px;top:52px;width:1664px;display:flex;justify-content:space-between;align-items:center;animation:fadein .8s ease-out both}
 .brand {display:flex;align-items:center;gap:16px}
 .logo {width:22px;height:22px;background:var(--orange)}
-.brandname {font-family:"Oswald", "Noto Sans KR", Arial, sans-serif;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--ink)}
+.brandname {font-family:"Noto Sans KR", Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:0.5px;color:var(--ink)}
 .links {display:flex;align-items:center;gap:44px}
 .lk {font-size:24px;color:var(--mute);font-weight:500}
 .lk.on {color:var(--ink);font-weight:700;border-bottom:3px solid var(--orange);padding-bottom:4px}
@@ -45,12 +45,12 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 .n {animation:count 1.2s ease-out both}
 
 /* 상자 */
-.card {background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:40px 44px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box}
+.card {background:var(--panel);border:2px solid var(--line);box-shadow:0 10px 30px rgba(20,35,61,0.07);border-radius:28px;padding:40px 44px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box}
 .pill {display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:8px 28px;font-size:26px;font-weight:500;color:var(--ink)}
-.pill.solid {background:var(--orange);border-color:var(--orange);color:#160b02;font-weight:700}
+.pill.solid {background:var(--orange);border-color:var(--orange);color:#ffffff;font-weight:700}
 .chip {width:76px;height:76px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"Oswald", Arial, sans-serif;font-size:32px;font-weight:600;color:var(--ink);flex-shrink:0}
-.chip.hot {background:var(--orange);border-color:var(--orange);color:#160b02}
-.ring {position:absolute;border:2px solid #34446a;border-radius:50%;box-sizing:border-box}
+.chip.hot {background:var(--orange);border-color:var(--orange);color:#ffffff}
+.ring {position:absolute;border:2px solid #c6d4e8;border-radius:50%;box-sizing:border-box}
 .globe {position:absolute;animation:globein 1.2s cubic-bezier(.2,.7,.2,1) both}
 .frame {border:4px solid var(--ink);border-radius:32px;object-fit:cover;box-sizing:border-box}
 .cols {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
@@ -78,26 +78,28 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 @keyframes floaty {50% {transform:translateY(-14px)}}
 @keyframes count {from {--n:0}}
 
+.globe {filter:drop-shadow(0 18px 40px rgba(20,35,61,0.25))}
+
 </style></head><body>
 <div id="stage">
 <section id="cover" class="cover" lang="ko" data-transition="fade" data-transition-style="zoom 900ms">
-<video  src="media/d38d31cb.mp4" poster="media/2a16b068.jpg" muted loop playsinline preload="auto" aria-label="자전하는 지구 위로 인천에서 로스앤젤레스까지 북쪽으로 휜 파란 최단 경로와 남쪽으로 휜 주황색 가장 빠른 경로가 차례로 그려지는 영상" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;object-fit:cover"></video>
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><p class="pill">2026 학술제</p></div>
-<div style="display:flex;flex-direction:column;gap:30px;width:1100px">
-<p class="pill rise" style="align-self:flex-start">공통수학 × 통합과학 × 통합사회</p>
-<h1 class="rise d1">가장 짧은 길이<br>가장 빠른 길일까?</h1>
-<p class="rise d2" style="font-size:34px;color:#c9d3e3;width:700px">둥근 지구와 지구의 바람으로 분석한<br>실제 항로와 비행시간</p>
-</div>
-<div class="rise d3" style="position:absolute;left:128px;top:830px;width:720px;display:flex;flex-direction:column;gap:18px">
-<div class="legend"><div class="sw" style="background:#5aabff"></div><p>가장 짧은 길 (대권항로)</p></div>
-<div class="legend"><div class="sw" style="background:#ff9a4a"></div><p>가장 빠른 길 (바람 반영)</p></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<video class="zoom" src="media/d38d31cb.mp4" poster="media/2a16b068.jpg" muted loop playsinline preload="auto" aria-label="자전하는 지구 위로 인천에서 로스앤젤레스까지 북쪽으로 휜 파란 최단 경로와 남쪽으로 휜 주황색 가장 빠른 경로가 차례로 그려지는 영상" style="position:absolute;left:800px;top:250px;width:1000px;height:563px;object-fit:cover;border-radius:36px;box-shadow:0 24px 60px rgba(20,35,61,0.22);object-fit:cover"></video>
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><p class="pill">2026 학술제</p></div>
+<div style="display:flex;flex-direction:column;gap:30px;width:700px;margin-top:40px">
+<h1 class="rise d1" style="font-size:76px">가장 짧은 길이<br>가장 빠른 길일까?</h1>
+<p class="rise d2" style="font-size:34px;color:#3b4b64">둥근 지구와 지구의 바람으로 분석한<br>실제 항로와 비행시간</p>
 </div>
 <p class="rise d4" style="position:absolute;left:128px;top:760px;width:600px;font-family:Oswald, 'Noto Sans KR', Arial, sans-serif;font-size:36px;font-weight:600;letter-spacing:3px">10218 임지후</p>
+<div class="rise d3" style="position:absolute;left:128px;top:830px;width:660px;display:flex;flex-direction:column;gap:18px">
+<div class="legend"><div class="sw" style="background:#1d6fe0"></div><p>가장 짧은 길 (대권항로)</p></div>
+<div class="legend"><div class="sw" style="background:#ee7417"></div><p>가장 빠른 길 (바람 반영)</p></div>
+</div>
 
 </section>
 <section id="limit" class="limit " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk on">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">02 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk on">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">02 / 23</p></div></div>
 <p class="kicker">01 — 탐구 동기</p>
 <h2>스위스 여행의 기억과 수행평가의 한계에서 출발했다</h2>
 <div class="cols3" style="flex:1">
@@ -113,11 +115,11 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
     <p class="small">태풍을 원으로 놓고 원과 직선의 위치 관계로 접선–원호–접선 경로를 구했다</p>
     <div style="margin-top:auto;width:440px;height:170px">
       <svg width="440" height="170" viewBox="0 0 440 170" aria-label="출발점과 도착점 사이의 원형 태풍을 접선과 원호로 돌아가는 최단 항로 그림" style="transform:translate(4px, -25px)">
-        <circle cx="220" cy="110" r="52" fill="#ff6f8f" fill-opacity="0.18" stroke="#ff6f8f" stroke-width="3"/>
-        <line x1="20" y1="103" x2="420" y2="103" stroke="#6b7890" stroke-width="3" stroke-dasharray="9 7"/>
-        <path d="M20 103 L200 60 A52 52 0 0 1 243 62 L420 103" fill="none" stroke="#5aabff" stroke-width="5"/>
-        <circle cx="20" cy="103" r="9" fill="#eef2f8"/>
-        <circle cx="420" cy="103" r="9" fill="#eef2f8"/>
+        <circle cx="220" cy="110" r="52" fill="#e23d66" fill-opacity="0.18" stroke="#e23d66" stroke-width="3"/>
+        <line x1="20" y1="103" x2="420" y2="103" stroke="#8a97ad" stroke-width="3" stroke-dasharray="9 7"/>
+        <path d="M20 103 L200 60 A52 52 0 0 1 243 62 L420 103" fill="none" stroke="#1d6fe0" stroke-width="5"/>
+        <circle cx="20" cy="103" r="9" fill="#14233d"/>
+        <circle cx="420" cy="103" r="9" fill="#14233d"/>
       </svg>
     </div>
   </div>
@@ -131,8 +133,8 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="question" class="question " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk on">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">03 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk on">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">03 / 23</p></div></div>
 <p class="kicker">01 — 탐구 질문</p>
 <h2>같은 길인데 2시간 넘게 차이가 난다</h2>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);gap:32px;align-items:center;flex:1">
@@ -156,46 +158,46 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="greatcircle" class="greatcircle " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">04 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">04 / 23</p></div></div>
 <video class="globe" src="media/aeb1e4f4.mp4" poster="media/e1c5d0d9.jpg" muted loop playsinline preload="auto" aria-label="자전하는 지구 위에 인천과 로스앤젤레스를 잇는 파란 선(대권항로)은 북쪽으로, 분홍 점선(지도 위 직선, 항정선)은 남쪽으로 휘어 있는 영상" style="left:96px;top:250px;width:740px;height:740px;border-radius:50%;object-fit:cover"></video>
-<div class="ring spinr" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#5aabff"></x-shape></div>
+<div class="ring spinr" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#1d6fe0"></x-shape></div>
 <div style="margin-left:820px;display:flex;flex-direction:column;gap:18px">
 <p class="kicker">02 — 개념 ① 둥근 지구</p>
 <h2 style="font-size:64px">지구본 위의 ‘직선’은<br>대원이다</h2>
 <div class="rise d1" style="display:flex;gap:24px"><p class="chip">01</p><div><h3 style="font-size:36px">대원 (큰 원)</h3><p class="small">지구 중심을 지나는 평면이 지구를 자른 원. 적도와 경선이 대표적인 대원이다</p></div></div>
 <div class="rise d2" style="display:flex;gap:24px"><p class="chip hot">02</p><div><h3 style="font-size:36px" class="blue">대권항로 = 최단 경로</h3><p class="small">두 공항을 지나는 대원의 짧은 호. 지구본 위 두 점에 실을 팽팽하게 당긴 모양이다</p></div></div>
 <div class="rise d3" style="display:flex;gap:24px"><p class="chip">03</p><div><h3 style="font-size:36px" class="rose">항정선 = 지도 위 직선</h3><p class="small">나침반 방향을 그대로 유지하는 길. 평면 지도에서는 곧아 보이지만 실제로는 더 길다</p></div></div>
-<p class="rise d4 small" style="color:#c9d3e3">평면에서 두 점 사이 최단 거리는 <b>선분</b>(공통수학 도형의 방정식), 구면에서는 <b>대원의 호</b></p>
+<p class="rise d4 small" style="color:#3b4b64">평면에서 두 점 사이 최단 거리는 <b>선분</b>(공통수학 도형의 방정식), 구면에서는 <b>대원의 호</b></p>
 <div class="rise d4" style="display:flex;align-items:baseline;gap:14px"><p class="small" style="white-space:nowrap">인천–LA: 10,400 km → 9,625 km,</p><p class="num orange n" style="font-size:60px">775</p><p class="num orange" style="font-size:32px;white-space:nowrap">km 짧다</p></div>
 </div>
 
 </section>
 <section id="rotation" class="rotation " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">05 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">05 / 23</p></div></div>
 <video class="globe" src="media/ae93ade9.mp4" poster="media/34c4265a.jpg" muted loop playsinline preload="auto" aria-label="우주에서 본 아시아 쪽 지구가 자전하는 영상" style="left:1300px;top:360px;width:500px;height:500px;border-radius:50%;object-fit:cover"></video>
-<div class="ring spin" style="left:1250px;top:310px;width:600px;height:600px"><x-shape kind="ellipse" style="position:absolute;left:289px;top:-11px;width:22px;height:22px;background:#ff9a4a"></x-shape></div>
+<div class="ring spin" style="left:1250px;top:310px;width:600px;height:600px"><x-shape kind="ellipse" style="position:absolute;left:289px;top:-11px;width:22px;height:22px;background:#ee7417"></x-shape></div>
 <p class="kicker">02 — 개념 ② 오개념 바로잡기</p>
 <h2>지구 자전 때문일까? 아니다</h2>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;width:1100px">
   <div class="card rise d1">
     <p class="label orange">처음 떠올린 생각</p>
     <h3 style="font-size:34px">지구가 동쪽으로 도니까 방향에 따라 비행시간이 달라질까?</h3>
-    <p class="small" style="color:#dbe3ef">하지만 <b>공기도 지구와 함께 돈다</b>. 함께 도는 공기 속을 나는 비행기에게 자전 자체는 영향을 주지 않는다</p>
+    <p class="small" style="color:#3b4b64">하지만 <b>공기도 지구와 함께 돈다</b>. 함께 도는 공기 속을 나는 비행기에게 자전 자체는 영향을 주지 않는다</p>
   </div>
   <div class="card rise d2">
     <p class="label orange">사고실험: 공기가 멈춰 있다면</p>
     <div style="display:flex;align-items:baseline;gap:14px"><p class="num blue" style="font-size:100px">1,329</p><p class="num blue" style="font-size:44px">km/h</p></div>
-    <p class="small" style="color:#dbe3ef">인천(북위 37.5°)의 땅이 공기 속을 달리는 속도. 이런 바람이라면 여객기는 서쪽으로 나아갈 수조차 없다</p>
+    <p class="small" style="color:#3b4b64">인천(북위 37.5°)의 땅이 공기 속을 달리는 속도. 이런 바람이라면 여객기는 서쪽으로 나아갈 수조차 없다</p>
   </div>
 </div>
 <p class="rise d3" style="font-size:34px">→ 자전은 비행시간을 <b>직접</b> 바꾸지 않는다. 대신 <b class="orange">바람의 방향</b>을 만든다</p>
 
 </section>
 <section id="westerlies" class="westerlies " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">06 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">06 / 23</p></div></div>
 <p class="kicker">02 — 개념 ③ 지구의 바람</p>
 <h2>지구의 바람은 태양열과 자전이 만든다</h2>
 <div style="display:grid;grid-template-columns:1060px minmax(0,1fr);gap:56px">
@@ -212,11 +214,11 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="windmath" class="windmath " lang="ko" data-transition="fade" style="gap:30px">
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">07 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk on">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">07 / 23</p></div></div>
 <p class="kicker">02 — 개념 ④ 바람과 비행시간</p>
 <h2>바람은 속도에 더해지고, 시간은 거리 ÷ 속도</h2>
-<div class="card rise d1" style="gap:6px;padding:24px 44px;border-color:#ff9a4a">
+<div class="card rise d1" style="gap:6px;padding:24px 44px;border-color:#ee7417">
   <p class="txt" style="font-size:30px"><b>땅에 대한 속도</b> = 비행기 속도 + 바람의 앞뒤 성분</p>
   <p class="txt" style="font-size:30px"><b>비행시간</b> = Σ (구간 거리 ÷ 땅에 대한 속도)</p>
 </div>
@@ -224,17 +226,17 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
   <p class="label">1,000 km 구간을 시속 830 km 비행기로 날 때 (막대: 땅에 대한 속도, km/h)</p>
 <div class="rise d2" style="display:grid;grid-template-columns:330px 860px minmax(0,1fr);gap:28px;align-items:center">
   <p style="font-size:30px;font-weight:700">바람 없음</p>
-  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d2" style="width:664px;height:56px;border-radius:12px;background:#6b7890"></div><p class="num" style="font-size:36px">830</p></div>
+  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d2" style="width:664px;height:56px;border-radius:12px;background:#8a97ad"></div><p class="num" style="font-size:36px">830</p></div>
   <p style="font-size:30px"><b>72.3분</b> <span class="mute"></span></p>
 </div>
 <div class="rise d3" style="display:grid;grid-template-columns:330px 860px minmax(0,1fr);gap:28px;align-items:center">
   <p style="font-size:30px;font-weight:700">뒷바람 +100</p>
-  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d3" style="width:744px;height:56px;border-radius:12px;background:#5aabff"></div><p class="num" style="font-size:36px">930</p></div>
+  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d3" style="width:744px;height:56px;border-radius:12px;background:#1d6fe0"></div><p class="num" style="font-size:36px">930</p></div>
   <p style="font-size:30px"><b>64.5분</b> <span class="mute">(7.8분 줄어듦)</span></p>
 </div>
 <div class="rise d4" style="display:grid;grid-template-columns:330px 860px minmax(0,1fr);gap:28px;align-items:center">
   <p style="font-size:30px;font-weight:700">맞바람 −100</p>
-  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d4" style="width:584px;height:56px;border-radius:12px;background:#ff6f8f"></div><p class="num" style="font-size:36px">730</p></div>
+  <div style="display:flex;align-items:center;gap:18px"><div class="wipe d4" style="width:584px;height:56px;border-radius:12px;background:#e23d66"></div><p class="num" style="font-size:36px">730</p></div>
   <p style="font-size:30px"><b>82.2분</b> <span class="mute">(9.9분 늘어남)</span></p>
 </div>
 </div>
@@ -242,90 +244,90 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="demo" class="demo " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">08 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">08 / 23</p></div></div>
 <p class="kicker">03 — 탐구 도구: 직접 만든 프로그램</p>
 <h2>공항을 골라 바람과 가장 빠른 길을 직접 본다</h2>
-<div data-artifact="https://claude.ai/artifact/LuvxYrMiXfRbQRS8WXRshS" data-live style="position:absolute;left:128px;top:370px;width:1664px;height:590px;box-sizing:border-box;border:2px solid #2b3754;border-radius:28px;background:#0b1221;overflow:hidden"><iframe src="program.html" title="제트기류 항로 실험실" style="width:100%;height:100%;border:0;background:#fff"></iframe></div>
-<h3 style="position:relative"><a href="https://claude.ai/artifact/LuvxYrMiXfRbQRS8WXRshS">제트기류 항로 실험실 열기</a></h3>
-<p class="small" style="position:relative;color:#eef2f8">공항 1,147곳 · 바람 보기 · 최단 경로와 가장 빠른 경로 · 왕복이 끝나면 시간·항공유·피로도 정리</p>
+<div data-artifact="https://claude.ai/artifact/LuvxYrMiXfRbQRS8WXRshS" data-live style="position:absolute;left:128px;top:370px;width:1664px;height:590px;box-sizing:border-box;border:2px solid #d6dfeb;border-radius:28px;background:#0b1221;overflow:hidden"><iframe src="program.html" title="제트기류 항로 실험실" style="width:100%;height:100%;border:0;background:#fff"></iframe></div>
+<h3 style="position:relative"><a href="https://claude.ai/artifact/LuvxYrMiXfRbQRS8WXRshS" style="color:#ffffff">제트기류 항로 실험실 열기</a></h3>
+<p class="small" style="position:relative;color:#e8eef7">공항 1,147곳 · 바람 보기 · 최단 경로와 가장 빠른 경로 · 왕복이 끝나면 시간·항공유·피로도 정리</p>
 </div>
 
 </section>
 <section id="curve" class="curve " lang="ko" data-transition="fade" style="gap:30px">
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">09 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">09 / 23</p></div></div>
 <p class="kicker">03 — 비행시간 그래프 (인천 ↔ LA, 12월)</p>
 <h2>가는 편은 남쪽으로, 오는 편은 북쪽으로<br>휘어야 빠르다</h2>
 <div style="display:grid;grid-template-columns:1100px minmax(0,1fr);gap:56px;flex:1">
   <div class="wipe d1" style="position:relative;width:1100px;height:440px"><svg width="1100" height="440" viewBox="0 0 1100 440" aria-label="경로를 남북으로 휘게 한 정도에 따른 비행시간 그래프. 인천에서 LA로 가는 편(주황)은 남쪽 1,750 km에서 약 600분으로 가장 짧고, LA에서 인천으로 오는 편(청록)은 북쪽 1,000 km에서 약 739분으로 가장 짧다. 휘지 않은 최단 경로는 각각 645분, 762분이다">
-<line x1="90" y1="309.9" x2="1040" y2="309.9" stroke="#22304d" stroke-width="2"/><line x1="90" y1="235.3" x2="1040" y2="235.3" stroke="#22304d" stroke-width="2"/><line x1="90" y1="160.7" x2="1040" y2="160.7" stroke="#22304d" stroke-width="2"/><line x1="90" y1="86.1" x2="1040" y2="86.1" stroke="#22304d" stroke-width="2"/>
-<line x1="565.0" y1="24" x2="565.0" y2="372" stroke="#5aabff" stroke-width="3" stroke-dasharray="8 8"/>
-<line x1="90" y1="372" x2="1040" y2="372" stroke="#9aa7bb" stroke-width="2"/>
-<path d="M90.0 97.7 L137.5 117.8 L185.0 136.9 L232.5 154.9 L280.0 171.8 L327.5 187.7 L375.0 202.5 L422.5 216.4 L470.0 229.6 L517.5 242.1 L565.0 254.4 L612.5 266.4 L660.0 277.8 L707.5 288.6 L755.0 297.9 L802.5 305.3 L850.0 309.5 L897.5 310.2 L945.0 306.6 L992.5 298.4 L1040.0 285.6" fill="none" stroke="#ff9a4a" stroke-width="6" stroke-linejoin="round"/>
-<path d="M90.0 82.2 L137.5 96.5 L185.0 109.0 L232.5 119.7 L280.0 128.0 L327.5 133.7 L375.0 136.6 L422.5 135.9 L470.0 131.4 L517.5 122.3 L565.0 108.1 L612.5 88.5 L660.0 62.8" fill="none" stroke="#3fd8c2" stroke-width="6" stroke-linejoin="round"/>
-<circle cx="897.5" cy="310.2" r="12" fill="#ff9a4a" stroke="#060912" stroke-width="4"/>
-<circle cx="375.0" cy="136.6" r="12" fill="#3fd8c2" stroke="#060912" stroke-width="4"/>
-<circle cx="565.0" cy="254.4" r="9" fill="#5aabff"/>
-<circle cx="565.0" cy="108.1" r="9" fill="#5aabff"/>
+<line x1="90" y1="309.9" x2="1040" y2="309.9" stroke="#e1e8f2" stroke-width="2"/><line x1="90" y1="235.3" x2="1040" y2="235.3" stroke="#e1e8f2" stroke-width="2"/><line x1="90" y1="160.7" x2="1040" y2="160.7" stroke="#e1e8f2" stroke-width="2"/><line x1="90" y1="86.1" x2="1040" y2="86.1" stroke="#e1e8f2" stroke-width="2"/>
+<line x1="565.0" y1="24" x2="565.0" y2="372" stroke="#1d6fe0" stroke-width="3" stroke-dasharray="8 8"/>
+<line x1="90" y1="372" x2="1040" y2="372" stroke="#5d6b82" stroke-width="2"/>
+<path d="M90.0 97.7 L137.5 117.8 L185.0 136.9 L232.5 154.9 L280.0 171.8 L327.5 187.7 L375.0 202.5 L422.5 216.4 L470.0 229.6 L517.5 242.1 L565.0 254.4 L612.5 266.4 L660.0 277.8 L707.5 288.6 L755.0 297.9 L802.5 305.3 L850.0 309.5 L897.5 310.2 L945.0 306.6 L992.5 298.4 L1040.0 285.6" fill="none" stroke="#ee7417" stroke-width="6" stroke-linejoin="round"/>
+<path d="M90.0 82.2 L137.5 96.5 L185.0 109.0 L232.5 119.7 L280.0 128.0 L327.5 133.7 L375.0 136.6 L422.5 135.9 L470.0 131.4 L517.5 122.3 L565.0 108.1 L612.5 88.5 L660.0 62.8" fill="none" stroke="#0e9e8a" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="897.5" cy="310.2" r="12" fill="#ee7417" stroke="#f5f8fc" stroke-width="4"/>
+<circle cx="375.0" cy="136.6" r="12" fill="#0e9e8a" stroke="#f5f8fc" stroke-width="4"/>
+<circle cx="565.0" cy="254.4" r="9" fill="#1d6fe0"/>
+<circle cx="565.0" cy="108.1" r="9" fill="#1d6fe0"/>
 </svg><p class="mute" style="position:absolute;left:0px;top:293.85714285714283px;width:80px;font-size:24px;text-align:right">600분</p><p class="mute" style="position:absolute;left:0px;top:219.28571428571428px;width:80px;font-size:24px;text-align:right">660분</p><p class="mute" style="position:absolute;left:0px;top:144.71428571428572px;width:80px;font-size:24px;text-align:right">720분</p><p class="mute" style="position:absolute;left:0px;top:70.14285714285717px;width:80px;font-size:24px;text-align:right">780분</p><p class="mute" style="position:absolute;left:80px;top:386px;width:300px;font-size:24px;text-align:left">← 북쪽 2,500 km</p><p class="mute" style="position:absolute;left:750px;top:386px;width:300px;font-size:24px;text-align:right">남쪽 2,500 km →</p><p class="blue" style="position:absolute;left:415.0px;top:386px;width:300px;font-size:24px;text-align:center">0 (최단 경로)</p><p class="orange" style="position:absolute;left:660px;top:318.5571428571429px;width:430px;font-size:24px;text-align:right"><b>가는 편 최저</b> · 남쪽 1,750 km</p><p class="teal" style="position:absolute;left:100px;top:38.91428571428571px;width:430px;font-size:24px;text-align:left"><b>오는 편 최저</b> · 북쪽 1,000 km</p></div>
   <div style="display:flex;flex-direction:column;gap:26px">
-    <div class="card rise d2" style="padding:30px 34px;gap:12px"><p class="label orange">가는 편 (동쪽으로)</p><p class="small" style="color:#dbe3ef">최단 경로는 북쪽으로 휘어 제트기류를 벗어난다. 남쪽으로 내려와 강한 <b>뒷바람</b>을 탄다</p></div>
-    <div class="card rise d3" style="padding:30px 34px;gap:12px"><p class="label teal">오는 편 (서쪽으로)</p><p class="small" style="color:#dbe3ef">제트기류의 <b>맞바람</b>을 피해 최단 경로보다 더 북쪽으로 돈다</p></div>
-    <p class="rise d4 small">곡선의 가장 낮은 점 = 비행시간 함수의 <b style="color:#eef2f8">최솟값</b></p>
+    <div class="card rise d2" style="padding:30px 34px;gap:12px"><p class="label orange">가는 편 (동쪽으로)</p><p class="small" style="color:#3b4b64">최단 경로는 북쪽으로 휘어 제트기류를 벗어난다. 남쪽으로 내려와 강한 <b>뒷바람</b>을 탄다</p></div>
+    <div class="card rise d3" style="padding:30px 34px;gap:12px"><p class="label teal">오는 편 (서쪽으로)</p><p class="small" style="color:#3b4b64">제트기류의 <b>맞바람</b>을 피해 최단 경로보다 더 북쪽으로 돈다</p></div>
+    <p class="rise d4 small">곡선의 가장 낮은 점 = 비행시간 함수의 <b style="color:#14233d">최솟값</b></p>
   </div>
 </div>
 <p class="src" style="margin-top:0">프로그램 계산값: 비행기 속도 830 km/h, 12월 바람 모델, 경로 가운데를 휘게 한 거리만 바꾼 경우</p>
 
 </section>
 <section id="fastest" class="fastest " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">10 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk on">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">10 / 23</p></div></div>
 <video class="globe" src="media/009f3b1c.mp4" poster="media/049af92c.jpg" muted loop playsinline preload="auto" aria-label="자전하는 지구 위에 인천과 LA를 잇는 세 경로: 파란 최단 경로, 남쪽으로 휜 주황색 가는 편 가장 빠른 길, 북쪽으로 휜 청록색 점선 오는 편 가장 빠른 길" style="left:96px;top:250px;width:740px;height:740px;border-radius:50%;object-fit:cover"></video>
-<div class="ring spinr" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#3fd8c2"></x-shape></div>
+<div class="ring spinr" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#0e9e8a"></x-shape></div>
 <div style="margin-left:820px;display:flex;flex-direction:column;gap:28px">
 <p class="kicker">03 — 결과: 인천 ↔ LA 가장 빠른 길</p>
 <h2 style="font-size:64px">더 멀리 돌아가는데<br>더 빨리 도착한다</h2>
 <div class="cols" style="gap:28px">
   <div class="card rise d1" style="padding:30px 34px;gap:10px">
     <p class="label orange">가는 편 · 인천 → LA</p>
-    <p class="small">최단 10시간 46분<br>→ 빠른 길 <b style="color:#eef2f8">9시간 59분</b></p>
+    <p class="small">최단 10시간 46분<br>→ 빠른 길 <b style="color:#14233d">9시간 59분</b></p>
     <div style="display:flex;align-items:baseline;gap:10px"><p class="num orange n" style="font-size:110px">47</p><p class="hnum orange" style="font-size:44px">분 단축</p></div>
     <p class="small">거리는 504 km 늘어남</p>
   </div>
   <div class="card rise d2" style="padding:30px 34px;gap:10px">
     <p class="label teal">오는 편 · LA → 인천</p>
-    <p class="small">최단 12시간 43분<br>→ 빠른 길 <b style="color:#eef2f8">12시간 19분</b></p>
+    <p class="small">최단 12시간 43분<br>→ 빠른 길 <b style="color:#14233d">12시간 19분</b></p>
     <div style="display:flex;align-items:baseline;gap:10px"><p class="num teal n" style="font-size:110px">24</p><p class="hnum teal" style="font-size:44px">분 단축</p></div>
     <p class="small">거리는 144 km 늘어남</p>
   </div>
 </div>
-<p class="rise d3 small" style="color:#dbe3ef">실제 태평양 항로(PACOTS)도 날마다 가장 좋은 바람을 타도록 새로 정해진다</p>
-<div class="rise d4" style="display:flex;gap:30px"><div class="legend"><div class="sw" style="background:#5aabff"></div><p>최단</p></div><div class="legend"><div class="sw" style="background:#ff9a4a"></div><p>가는 편 빠른 길</p></div><div class="legend"><div class="sw" style="background:#3fd8c2"></div><p>오는 편 빠른 길</p></div></div>
+<p class="rise d3 small" style="color:#3b4b64">실제 태평양 항로(PACOTS)도 날마다 가장 좋은 바람을 타도록 새로 정해진다</p>
+<div class="rise d4" style="display:flex;gap:30px"><div class="legend"><div class="sw" style="background:#1d6fe0"></div><p>최단</p></div><div class="legend"><div class="sw" style="background:#ee7417"></div><p>가는 편 빠른 길</p></div><div class="legend"><div class="sw" style="background:#0e9e8a"></div><p>오는 편 빠른 길</p></div></div>
 </div>
 
 </section>
 <section id="routes" class="routes " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk on">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">11 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk on">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">11 / 23</p></div></div>
 <p class="kicker">04 — 여러 노선 비교 (인천 출발)</p>
 <h2>동쪽으로 가면 빨라지고, 서쪽으로 가면 느려진다</h2>
 <div style="display:grid;grid-template-columns:1060px minmax(0,1fr);gap:44px">
   <table class="rise d1" style="font-size:26px;width:1060px">
-    <tr style="background:#ff9a4a"><th style="color:#160b02;text-align:left;padding:14px 14px">목적지</th><th style="color:#160b02;text-align:left;padding:14px 14px">방향</th><th style="color:#160b02;text-align:right;padding:14px 14px">최단·가는</th><th style="color:#160b02;text-align:right;padding:14px 14px">최단·오는</th><th style="color:#160b02;text-align:right;padding:14px 14px">빠른·가는</th><th style="color:#160b02;text-align:right;padding:14px 14px">빠른·오는</th><th style="color:#160b02;text-align:right;padding:14px 14px">절약</th></tr>
-    <tr style="background:#0b1221"><td style="padding:14px 14px;color:#eef2f8">로스앤젤레스</td><td style="padding:14px 14px;color:#9aa7bb">동쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:46</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">12:43</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">9:59</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">12:19</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−71분</td></tr><tr style="background:#111b30"><td style="padding:14px 14px;color:#eef2f8">뉴욕</td><td style="padding:14px 14px;color:#9aa7bb">북쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">13:17</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">13:34</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">13:13</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">13:30</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−8분</td></tr><tr style="background:#0b1221"><td style="padding:14px 14px;color:#eef2f8">런던</td><td style="padding:14px 14px;color:#9aa7bb">서쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:57</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:32</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">10:53</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">10:28</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−8분</td></tr><tr style="background:#111b30"><td style="padding:14px 14px;color:#eef2f8">취리히</td><td style="padding:14px 14px;color:#9aa7bb">서쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:55</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:17</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">10:50</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">10:10</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−12분</td></tr><tr style="background:#0b1221"><td style="padding:14px 14px;color:#eef2f8">싱가포르</td><td style="padding:14px 14px;color:#9aa7bb">서남쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">5:57</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">5:16</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">5:55</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">5:16</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−2분</td></tr><tr style="background:#111b30"><td style="padding:14px 14px;color:#eef2f8">시드니</td><td style="padding:14px 14px;color:#9aa7bb">남쪽</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">9:49</td><td style="text-align:right;padding:14px 14px;color:#eef2f8">10:16</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">9:49</td><td style="text-align:right;padding:14px 14px;color:#ff9a4a">10:15</td><td style="text-align:right;padding:14px 14px;color:#3fd8c2;font-weight:700">−1분</td></tr>
+    <tr style="background:#ee7417"><th style="color:#ffffff;text-align:left;padding:14px 14px">목적지</th><th style="color:#ffffff;text-align:left;padding:14px 14px">방향</th><th style="color:#ffffff;text-align:right;padding:14px 14px">최단·가는</th><th style="color:#ffffff;text-align:right;padding:14px 14px">최단·오는</th><th style="color:#ffffff;text-align:right;padding:14px 14px">빠른·가는</th><th style="color:#ffffff;text-align:right;padding:14px 14px">빠른·오는</th><th style="color:#ffffff;text-align:right;padding:14px 14px">절약</th></tr>
+    <tr style="background:#ffffff"><td style="padding:14px 14px;color:#14233d">로스앤젤레스</td><td style="padding:14px 14px;color:#5d6b82">동쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:46</td><td style="text-align:right;padding:14px 14px;color:#14233d">12:43</td><td style="text-align:right;padding:14px 14px;color:#ee7417">9:59</td><td style="text-align:right;padding:14px 14px;color:#ee7417">12:19</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−71분</td></tr><tr style="background:#f1f5fb"><td style="padding:14px 14px;color:#14233d">뉴욕</td><td style="padding:14px 14px;color:#5d6b82">북쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">13:17</td><td style="text-align:right;padding:14px 14px;color:#14233d">13:34</td><td style="text-align:right;padding:14px 14px;color:#ee7417">13:13</td><td style="text-align:right;padding:14px 14px;color:#ee7417">13:30</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−8분</td></tr><tr style="background:#ffffff"><td style="padding:14px 14px;color:#14233d">런던</td><td style="padding:14px 14px;color:#5d6b82">서쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:57</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:32</td><td style="text-align:right;padding:14px 14px;color:#ee7417">10:53</td><td style="text-align:right;padding:14px 14px;color:#ee7417">10:28</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−8분</td></tr><tr style="background:#f1f5fb"><td style="padding:14px 14px;color:#14233d">취리히</td><td style="padding:14px 14px;color:#5d6b82">서쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:55</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:17</td><td style="text-align:right;padding:14px 14px;color:#ee7417">10:50</td><td style="text-align:right;padding:14px 14px;color:#ee7417">10:10</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−12분</td></tr><tr style="background:#ffffff"><td style="padding:14px 14px;color:#14233d">싱가포르</td><td style="padding:14px 14px;color:#5d6b82">서남쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">5:57</td><td style="text-align:right;padding:14px 14px;color:#14233d">5:16</td><td style="text-align:right;padding:14px 14px;color:#ee7417">5:55</td><td style="text-align:right;padding:14px 14px;color:#ee7417">5:16</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−2분</td></tr><tr style="background:#f1f5fb"><td style="padding:14px 14px;color:#14233d">시드니</td><td style="padding:14px 14px;color:#5d6b82">남쪽</td><td style="text-align:right;padding:14px 14px;color:#14233d">9:49</td><td style="text-align:right;padding:14px 14px;color:#14233d">10:16</td><td style="text-align:right;padding:14px 14px;color:#ee7417">9:49</td><td style="text-align:right;padding:14px 14px;color:#ee7417">10:15</td><td style="text-align:right;padding:14px 14px;color:#0e9e8a;font-weight:700">−1분</td></tr>
   </table>
   <div style="display:flex;flex-direction:column;gap:24px">
-    <div class="card rise d2" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">규칙이 보인다</h3><p class="small" style="color:#dbe3ef">동쪽 출발은 오는 편이, 서쪽 출발은 가는 편이 더 오래 걸린다. 바람이 강한 태평양 노선일수록 돌아가는 이득이 크다</p></div>
-    <div class="card rise d3" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">그런데 취리히는?</h3><p class="small" style="color:#dbe3ef">실제 차이는 약 1시간 40분으로 모델보다 크다. 왜 그럴까? → 추가 탐구에서 확인</p></div>
+    <div class="card rise d2" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">규칙이 보인다</h3><p class="small" style="color:#3b4b64">동쪽 출발은 오는 편이, 서쪽 출발은 가는 편이 더 오래 걸린다. 바람이 강한 태평양 노선일수록 돌아가는 이득이 크다</p></div>
+    <div class="card rise d3" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">그런데 취리히는?</h3><p class="small" style="color:#3b4b64">실제 차이는 약 1시간 40분으로 모델보다 크다. 왜 그럴까? → 추가 탐구에서 확인</p></div>
   </div>
 </div>
 <p class="src">프로그램 모델 계산값 (시간:분): 12월 바람, 비행기 속도 830 km/h. 최단은 최단 경로, 빠른은 가장 빠른 길, 절약 = 왕복 시간 차이</p>
 
 </section>
 <section id="estimate" class="estimate " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk on">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">12 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk on">검증</p><p class="lk">결론</p><p class="lk">추가 탐구</p><p class="pg">12 / 23</p></div></div>
 <p class="kicker">04 — 실제 데이터로 검증</p>
 <h2>실제 시간표로 계산한 뒷바람: 시속 약 80km</h2>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;flex:1">
@@ -338,110 +340,110 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
   </div>
   <div class="card rise d2" style="gap:22px;justify-content:center">
     <table style="font-size:26px;width:100%">
-      <tr style="background:#ff9a4a"><th style="color:#160b02;text-align:left;padding:16px">구분</th><th style="color:#160b02;text-align:right;padding:16px">최단 경로 모델</th><th style="color:#160b02;text-align:right;padding:16px">가장 빠른 길 모델</th><th style="color:#160b02;text-align:right;padding:16px">실제</th></tr>
-      <tr style="background:#0b1221"><td style="text-align:left;padding:18px 16px;color:#eef2f8">인천 → LA</td><td style="text-align:right;padding:18px 16px;color:#eef2f8">10:46</td><td style="text-align:right;padding:18px 16px;color:#ff9a4a">9:59</td><td style="text-align:right;padding:18px 16px;color:#eef2f8">10:35</td></tr>
-      <tr style="background:#111b30"><td style="text-align:left;padding:18px 16px;color:#eef2f8">LA → 인천</td><td style="text-align:right;padding:18px 16px;color:#eef2f8">12:43</td><td style="text-align:right;padding:18px 16px;color:#ff9a4a">12:19</td><td style="text-align:right;padding:18px 16px;color:#eef2f8">12:50</td></tr>
-      <tr style="background:#1d2a47"><td style="text-align:left;padding:18px 16px;color:#eef2f8"><b>왕복 차이</b></td><td style="text-align:right;padding:18px 16px;color:#eef2f8"><b>1:57</b></td><td style="text-align:right;padding:18px 16px;color:#ff9a4a"><b>2:20</b></td><td style="text-align:right;padding:18px 16px;color:#eef2f8"><b>2:15</b></td></tr>
+      <tr style="background:#ee7417"><th style="color:#ffffff;text-align:left;padding:16px">구분</th><th style="color:#ffffff;text-align:right;padding:16px">최단 경로 모델</th><th style="color:#ffffff;text-align:right;padding:16px">가장 빠른 길 모델</th><th style="color:#ffffff;text-align:right;padding:16px">실제</th></tr>
+      <tr style="background:#ffffff"><td style="text-align:left;padding:18px 16px;color:#14233d">인천 → LA</td><td style="text-align:right;padding:18px 16px;color:#14233d">10:46</td><td style="text-align:right;padding:18px 16px;color:#ee7417">9:59</td><td style="text-align:right;padding:18px 16px;color:#14233d">10:35</td></tr>
+      <tr style="background:#f1f5fb"><td style="text-align:left;padding:18px 16px;color:#14233d">LA → 인천</td><td style="text-align:right;padding:18px 16px;color:#14233d">12:43</td><td style="text-align:right;padding:18px 16px;color:#ee7417">12:19</td><td style="text-align:right;padding:18px 16px;color:#14233d">12:50</td></tr>
+      <tr style="background:#e3ebf6"><td style="text-align:left;padding:18px 16px;color:#14233d"><b>왕복 차이</b></td><td style="text-align:right;padding:18px 16px;color:#14233d"><b>1:57</b></td><td style="text-align:right;padding:18px 16px;color:#ee7417"><b>2:20</b></td><td style="text-align:right;padding:18px 16px;color:#14233d"><b>2:15</b></td></tr>
     </table>
-    <p class="small" style="color:#dbe3ef">왕복 차이는 <b class="orange">가장 빠른 길 모델</b>이 실제에 더 가깝다. 실제 시간은 이륙·착륙과 관제 때문에 모델보다 조금 길다</p>
+    <p class="small" style="color:#3b4b64">왕복 차이는 <b class="orange">가장 빠른 길 모델</b>이 실제에 더 가깝다. 실제 시간은 이륙·착륙과 관제 때문에 모델보다 조금 길다</p>
   </div>
 </div>
-<p class="src" style="margin-top:0">실제 시간: 대한항공 KE011·KE012 시간표에서 지상 이동 30분을 뺀 값. 기상청 상층 일기도의 제트기류 세기: [값 확인 후 입력]</p>
+<p class="src" style="margin-top:0">실제 시간: 대한항공 KE011·KE012 시간표에서 지상 이동 30분을 뺀 값</p>
 
 </section>
 <section id="conclusion" class="conclusion " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">13 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">13 / 23</p></div></div>
 <video class="globe" src="media/ee2e6cae.mp4" poster="media/39f16191.jpg" muted loop playsinline preload="auto" aria-label="" style="left:1440px;top:560px;width:760px;height:760px;border-radius:50%;object-fit:cover"></video>
 <p class="kicker">05 — 결론</p>
 <h2>가장 짧은 길과 가장 빠른 길은 다르다</h2>
 <div style="display:flex;flex-direction:column;width:1240px">
-<div class="rise d1" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #2b3754"><p class="num blue" style="font-size:72px;width:70px">1</p><div><h3 style="font-size:38px">둥근 지구의 최단 경로는 대권항로</h3><p class="small">평면 지도 위 직선보다 775 km 짧다</p></div></div>
-<div class="rise d2" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #2b3754"><p class="num teal" style="font-size:72px;width:70px">2</p><div><h3 style="font-size:38px">지구의 바람은 태양열과 자전이 만든다</h3><p class="small">자전은 비행시간을 직접 바꾸지 않지만, 무역풍·편서풍·제트기류의 방향을 만든다</p></div></div>
-<div class="rise d3" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #2b3754"><p class="num rose" style="font-size:72px;width:70px">3</p><div><h3 style="font-size:38px">바람이 지구 모양이나 고도보다 훨씬 크다</h3><p class="small">동쪽 출발은 오는 편이, 서쪽 출발은 가는 편이 더 오래 걸린다</p></div></div>
-<div class="rise d4" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #2b3754"><p class="num orange" style="font-size:72px;width:70px">4</p><div><h3 style="font-size:38px">가장 빠른 길은 가장 짧은 길이 아니다</h3><p class="small">바람을 따라 돌아가면 인천→LA는 504 km 더 날고도 47분 빨리 도착한다</p></div></div>
+<div class="rise d1" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #d6dfeb"><p class="num blue" style="font-size:72px;width:70px">1</p><div><h3 style="font-size:38px">둥근 지구의 최단 경로는 대권항로</h3><p class="small">평면 지도 위 직선보다 775 km 짧다</p></div></div>
+<div class="rise d2" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #d6dfeb"><p class="num teal" style="font-size:72px;width:70px">2</p><div><h3 style="font-size:38px">지구의 바람은 태양열과 자전이 만든다</h3><p class="small">자전은 비행시간을 직접 바꾸지 않지만, 무역풍·편서풍·제트기류의 방향을 만든다</p></div></div>
+<div class="rise d3" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #d6dfeb"><p class="num rose" style="font-size:72px;width:70px">3</p><div><h3 style="font-size:38px">바람이 지구 모양이나 고도보다 훨씬 크다</h3><p class="small">동쪽 출발은 오는 편이, 서쪽 출발은 가는 편이 더 오래 걸린다</p></div></div>
+<div class="rise d4" style="display:flex;align-items:center;gap:36px;padding:16px 0;border-bottom:2px solid #d6dfeb"><p class="num orange" style="font-size:72px;width:70px">4</p><div><h3 style="font-size:38px">가장 빠른 길은 가장 짧은 길이 아니다</h3><p class="small">바람을 따라 돌아가면 인천→LA는 504 km 더 날고도 47분 빨리 도착한다</p></div></div>
 </div>
 
 </section>
 <section id="extra" class="extra " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">14 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">14 / 23</p></div></div>
 <video class="globe" src="media/ae93ade9.mp4" poster="media/34c4265a.jpg" muted loop playsinline preload="auto" aria-label="우주에서 본 아시아 쪽 지구가 자전하는 영상" style="left:1340px;top:420px;width:480px;height:480px;border-radius:50%;object-fit:cover"></video>
-<div class="ring spin" style="left:1290px;top:370px;width:580px;height:580px"><x-shape kind="ellipse" style="position:absolute;left:279px;top:-11px;width:22px;height:22px;background:#ff9a4a"></x-shape></div>
+<div class="ring spin" style="left:1290px;top:370px;width:580px;height:580px"><x-shape kind="ellipse" style="position:absolute;left:279px;top:-11px;width:22px;height:22px;background:#ee7417"></x-shape></div>
 <p class="kicker">06 — 추가 탐구</p>
 <h2>탐구를 마치고<br>두 가지 궁금증이 생겼다</h2>
 <div style="display:flex;flex-direction:column;gap:32px;width:1120px">
-  <div class="card rise d1" style="padding:34px 40px;gap:12px"><p class="label blue">궁금증 ① · 검증에서</p><h3 style="font-size:42px">취리히는 왜 모델과 안 맞을까?</h3><p class="small" style="color:#dbe3ef">실제 왕복 차이는 약 1시간 40분인데 모델은 38분. 바람 말고 다른 무언가가 항로를 바꾸고 있다</p></div>
-  <div class="card rise d2" style="padding:34px 40px;gap:12px"><p class="label orange">궁금증 ② · 통합사회 시간에</p><h3 style="font-size:42px">콩코드, 스타의 월드 투어라면 이득 아닐까?</h3><p class="small" style="color:#dbe3ef">매몰비용의 예로 배운 초음속 여객기 콩코드. 테일러 스위프트, 콜드플레이처럼 공연 한 번에 수백억을 버는 스타가 타면 오히려 이득 아닐까?</p></div>
+  <div class="card rise d1" style="padding:34px 40px;gap:12px"><p class="label blue">궁금증 ① · 검증에서</p><h3 style="font-size:42px">취리히는 왜 모델과 안 맞을까?</h3><p class="small" style="color:#3b4b64">실제 왕복 차이는 약 1시간 40분인데 모델은 38분. 바람 말고 다른 무언가가 항로를 바꾸고 있다</p></div>
+  <div class="card rise d2" style="padding:34px 40px;gap:12px"><p class="label orange">궁금증 ② · 통합사회 시간에</p><h3 style="font-size:42px">콩코드, 스타의 월드 투어라면 이득 아닐까?</h3><p class="small" style="color:#3b4b64">매몰비용의 예로 배운 초음속 여객기 콩코드. 테일러 스위프트, 콜드플레이처럼 공연 한 번에 수백억을 버는 스타가 타면 오히려 이득 아닐까?</p></div>
 </div>
 
 </section>
 <section id="airspace" class="airspace " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">15 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">15 / 23</p></div></div>
 <video class="globe" src="media/5c3a06be.mp4" poster="media/d81d7bbd.jpg" muted loop playsinline preload="auto" aria-label="자전하는 지구 위에 러시아·우크라이나·벨라루스가 붉게 칠해져 있고, 인천과 런던을 잇는 세 경로가 보이는 영상: 러시아 위를 지나는 파란 점선 최단 경로, 중국과 중앙아시아를 지나 남쪽으로 돌아가는 주황색 가는 편 우회로와 청록색 점선 오는 편 우회로" style="left:96px;top:250px;width:740px;height:740px;border-radius:50%;object-fit:cover"></video>
-<div class="ring spin" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#ff6f8f"></x-shape></div>
+<div class="ring spin" style="left:56px;top:210px;width:820px;height:820px"><x-shape kind="ellipse" style="position:absolute;left:399px;top:-11px;width:22px;height:22px;background:#e23d66"></x-shape></div>
 <div style="margin-left:820px;display:flex;flex-direction:column;gap:28px">
 <p class="kicker">06 — 추가 탐구 ① 취리히는 왜 안 맞았을까?</p>
 <h2 style="font-size:64px">하늘에도<br>국경이 있다</h2>
 <div class="card rise d1" style="padding:30px 34px;gap:12px">
   <p class="label rose">통합사회 · 국가의 영역</p>
-  <p class="small" style="color:#dbe3ef">나라의 영역은 영토·영해·<b style="color:#eef2f8">영공</b>으로 이루어진다. 다른 나라의 영공을 지나려면 그 나라의 허가가 필요하고, 위험하다고 판단되면 항공사가 스스로 피해 가기도 한다</p>
+  <p class="small" style="color:#3b4b64">나라의 영역은 영토·영해·<b style="color:#14233d">영공</b>으로 이루어진다. 다른 나라의 영공을 지나려면 그 나라의 허가가 필요하고, 위험하다고 판단되면 항공사가 스스로 피해 가기도 한다</p>
 </div>
 <div class="card rise d2" style="padding:30px 34px;gap:12px">
   <p class="label orange">2022년 이후 실제로 일어난 일</p>
-  <p class="small" style="color:#dbe3ef">2022년 3월 대한항공은 유럽과 미주 동부 노선을 러시아·우크라이나 영공을 피하는 길로 바꿨다. 핀에어는 한국·일본 노선이 2022년 이전보다 <b style="color:#eef2f8">2~4시간</b> 길어졌다고 밝혔다</p>
+  <p class="small" style="color:#3b4b64">2022년 3월 대한항공은 유럽과 미주 동부 노선을 러시아·우크라이나 영공을 피하는 길로 바꿨다. 핀에어는 한국·일본 노선이 2022년 이전보다 <b style="color:#14233d">2~4시간</b> 길어졌다고 밝혔다</p>
 </div>
-<div class="rise d3" style="display:flex;gap:30px;flex-wrap:wrap"><div class="legend"><div class="sw" style="background:#5aabff"></div><p>영공이 열려 있을 때</p></div><div class="legend"><div class="sw" style="background:#ff9a4a"></div><p>우회 · 가는 편</p></div><div class="legend"><div class="sw" style="background:#3fd8c2"></div><p>우회 · 오는 편</p></div></div>
+<div class="rise d3" style="display:flex;gap:30px;flex-wrap:wrap"><div class="legend"><div class="sw" style="background:#1d6fe0"></div><p>영공이 열려 있을 때</p></div><div class="legend"><div class="sw" style="background:#ee7417"></div><p>우회 · 가는 편</p></div><div class="legend"><div class="sw" style="background:#0e9e8a"></div><p>우회 · 오는 편</p></div></div>
 </div>
 
 </section>
 <section id="detour" class="detour " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">16 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">16 / 23</p></div></div>
 <p class="kicker">06 — 추가 탐구 ① 영공이 닫히면 (인천 출발, 12월)</p>
 <h2>가는 편은 3시간 15분, 오는 편은 50분 늘었다</h2>
 <div style="display:grid;grid-template-columns:1060px minmax(0,1fr);gap:44px">
   <table class="rise d1" style="font-size:27px;width:1060px">
-    <tr style="background:#ff9a4a"><th style="color:#160b02;text-align:left;padding:14px 16px">목적지</th><th style="color:#160b02;text-align:right;padding:14px 16px">가는 편 (열림 → 닫힘)</th><th style="color:#160b02;text-align:right;padding:14px 16px">늘어남</th><th style="color:#160b02;text-align:right;padding:14px 16px">오는 편 (열림 → 닫힘)</th><th style="color:#160b02;text-align:right;padding:14px 16px">늘어남</th></tr>
-    <tr style="background:#0b1221"><td style="padding:14px 16px;color:#eef2f8">런던</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">10:53 → 14:08</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+3:15</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">10:28 → 11:18</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+0:50</td></tr><tr style="background:#111b30"><td style="padding:14px 16px;color:#eef2f8">파리</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">11:00 → 13:51</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+2:51</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">10:29 → 11:00</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+0:31</td></tr><tr style="background:#0b1221"><td style="padding:14px 16px;color:#eef2f8">취리히</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">10:50 → 13:18</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+2:28</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">10:10 → 10:29</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+0:19</td></tr><tr style="background:#111b30"><td style="padding:14px 16px;color:#eef2f8">헬싱키</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">8:41 → 13:23</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+4:42</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">8:15 → 11:11</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+2:56</td></tr><tr style="background:#0b1221"><td style="padding:14px 16px;color:#eef2f8">뉴욕</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">13:13 → 13:28</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+0:15</td><td style="text-align:right;padding:14px 16px;color:#c9d3e3">13:30 → 14:40</td><td style="text-align:right;padding:14px 16px;color:#ff6f8f;font-weight:700">+1:10</td></tr>
+    <tr style="background:#ee7417"><th style="color:#ffffff;text-align:left;padding:14px 16px">목적지</th><th style="color:#ffffff;text-align:right;padding:14px 16px">가는 편 (열림 → 닫힘)</th><th style="color:#ffffff;text-align:right;padding:14px 16px">늘어남</th><th style="color:#ffffff;text-align:right;padding:14px 16px">오는 편 (열림 → 닫힘)</th><th style="color:#ffffff;text-align:right;padding:14px 16px">늘어남</th></tr>
+    <tr style="background:#ffffff"><td style="padding:14px 16px;color:#14233d">런던</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">10:53 → 14:08</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+3:15</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">10:28 → 11:18</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+0:50</td></tr><tr style="background:#f1f5fb"><td style="padding:14px 16px;color:#14233d">파리</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">11:00 → 13:51</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+2:51</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">10:29 → 11:00</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+0:31</td></tr><tr style="background:#ffffff"><td style="padding:14px 16px;color:#14233d">취리히</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">10:50 → 13:18</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+2:28</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">10:10 → 10:29</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+0:19</td></tr><tr style="background:#f1f5fb"><td style="padding:14px 16px;color:#14233d">헬싱키</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">8:41 → 13:23</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+4:42</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">8:15 → 11:11</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+2:56</td></tr><tr style="background:#ffffff"><td style="padding:14px 16px;color:#14233d">뉴욕</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">13:13 → 13:28</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+0:15</td><td style="text-align:right;padding:14px 16px;color:#3b4b64">13:30 → 14:40</td><td style="text-align:right;padding:14px 16px;color:#e23d66;font-weight:700">+1:10</td></tr>
   </table>
   <div style="display:flex;flex-direction:column;gap:24px">
-    <div class="card rise d2" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">왜 가는 편이 더 늘까?</h3><p class="small" style="color:#dbe3ef">남쪽으로 돌면 겨울에 가장 강한 동아시아 제트기류 속을 지난다. 서쪽으로 가는 편은 맞바람을 더 오래 맞고, 동쪽으로 오는 편은 오히려 뒷바람을 탄다</p></div>
-    <div class="card rise d3" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">어떻게 찾았나</h3><p class="small" style="color:#dbe3ef">수행평가의 ‘원(태풍) 피하기’를 지구 전체로 넓혔다. 지구를 격자로 나눠 닫힌 하늘을 지우고, 비행시간이 가장 짧은 길을 찾았다 (다익스트라 방법)</p></div>
+    <div class="card rise d2" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">왜 가는 편이 더 늘까?</h3><p class="small" style="color:#3b4b64">남쪽으로 돌면 겨울에 가장 강한 동아시아 제트기류 속을 지난다. 서쪽으로 가는 편은 맞바람을 더 오래 맞고, 동쪽으로 오는 편은 오히려 뒷바람을 탄다</p></div>
+    <div class="card rise d3" style="padding:30px 34px;gap:12px"><h3 style="font-size:34px">어떻게 찾았나</h3><p class="small" style="color:#3b4b64">수행평가의 ‘원(태풍) 피하기’를 지구 전체로 넓혔다. 지구를 격자로 나눠 닫힌 하늘을 지우고, 비행시간이 가장 짧은 길을 찾았다 (다익스트라 방법)</p></div>
   </div>
 </div>
 <p class="src">프로그램 계산값 (시간:분): 12월 바람, 비행기 속도 830 km/h. 열림·닫힘 모두 바람을 반영한 가장 빠른 길</p>
 
 </section>
 <section id="realcheck" class="realcheck " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">17 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">17 / 23</p></div></div>
 <p class="kicker">06 — 추가 탐구 ① 해결: 실제 시간표로 다시 검증</p>
 <h2>닫힌 하늘을 넣자 오차가 크게 줄었다</h2>
 <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;flex:1">
   <div class="card rise d1" style="gap:20px;justify-content:center">
     <table style="font-size:26px;width:100%">
-      <tr style="background:#ff9a4a"><th style="color:#160b02;text-align:left;padding:14px">노선</th><th style="color:#160b02;text-align:right;padding:14px">영공 열림 모델</th><th style="color:#160b02;text-align:right;padding:14px">영공 닫힘 모델</th><th style="color:#160b02;text-align:right;padding:14px">실제</th></tr>
-      <tr style="background:#0b1221"><td style="text-align:left;padding:16px 14px;color:#eef2f8">인천 → 런던</td><td style="text-align:right;padding:16px 14px;color:#eef2f8">11:23</td><td style="text-align:right;padding:16px 14px;color:#ff9a4a"><b>14:38</b></td><td style="text-align:right;padding:16px 14px;color:#eef2f8">14:50</td></tr>
-      <tr style="background:#111b30"><td style="text-align:left;padding:16px 14px;color:#eef2f8">런던 → 인천</td><td style="text-align:right;padding:16px 14px;color:#eef2f8">10:58</td><td style="text-align:right;padding:16px 14px;color:#ff9a4a"><b>11:48</b></td><td style="text-align:right;padding:16px 14px;color:#eef2f8">12:35</td></tr>
-      <tr style="background:#0b1221"><td style="text-align:left;padding:16px 14px;color:#eef2f8">인천 → 취리히</td><td style="text-align:right;padding:16px 14px;color:#eef2f8">11:20</td><td style="text-align:right;padding:16px 14px;color:#ff9a4a"><b>13:48</b></td><td style="text-align:right;padding:16px 14px;color:#eef2f8">13:20</td></tr>
-      <tr style="background:#111b30"><td style="text-align:left;padding:16px 14px;color:#eef2f8">취리히 → 인천</td><td style="text-align:right;padding:16px 14px;color:#eef2f8">10:40</td><td style="text-align:right;padding:16px 14px;color:#ff9a4a"><b>10:59</b></td><td style="text-align:right;padding:16px 14px;color:#eef2f8">11:40</td></tr>
-      <tr style="background:#1d2a47"><td style="text-align:left;padding:16px 14px;color:#eef2f8"><b>평균 오차</b></td><td style="text-align:right;padding:16px 14px;color:#ff6f8f"><b>2시간 01분</b></td><td style="text-align:right;padding:16px 14px;color:#3fd8c2"><b>32분</b></td><td style="text-align:right;padding:16px 14px;color:#eef2f8"></td></tr>
+      <tr style="background:#ee7417"><th style="color:#ffffff;text-align:left;padding:14px">노선</th><th style="color:#ffffff;text-align:right;padding:14px">영공 열림 모델</th><th style="color:#ffffff;text-align:right;padding:14px">영공 닫힘 모델</th><th style="color:#ffffff;text-align:right;padding:14px">실제</th></tr>
+      <tr style="background:#ffffff"><td style="text-align:left;padding:16px 14px;color:#14233d">인천 → 런던</td><td style="text-align:right;padding:16px 14px;color:#14233d">11:23</td><td style="text-align:right;padding:16px 14px;color:#ee7417"><b>14:38</b></td><td style="text-align:right;padding:16px 14px;color:#14233d">14:50</td></tr>
+      <tr style="background:#f1f5fb"><td style="text-align:left;padding:16px 14px;color:#14233d">런던 → 인천</td><td style="text-align:right;padding:16px 14px;color:#14233d">10:58</td><td style="text-align:right;padding:16px 14px;color:#ee7417"><b>11:48</b></td><td style="text-align:right;padding:16px 14px;color:#14233d">12:35</td></tr>
+      <tr style="background:#ffffff"><td style="text-align:left;padding:16px 14px;color:#14233d">인천 → 취리히</td><td style="text-align:right;padding:16px 14px;color:#14233d">11:20</td><td style="text-align:right;padding:16px 14px;color:#ee7417"><b>13:48</b></td><td style="text-align:right;padding:16px 14px;color:#14233d">13:20</td></tr>
+      <tr style="background:#f1f5fb"><td style="text-align:left;padding:16px 14px;color:#14233d">취리히 → 인천</td><td style="text-align:right;padding:16px 14px;color:#14233d">10:40</td><td style="text-align:right;padding:16px 14px;color:#ee7417"><b>10:59</b></td><td style="text-align:right;padding:16px 14px;color:#14233d">11:40</td></tr>
+      <tr style="background:#e3ebf6"><td style="text-align:left;padding:16px 14px;color:#14233d"><b>평균 오차</b></td><td style="text-align:right;padding:16px 14px;color:#e23d66"><b>2시간 01분</b></td><td style="text-align:right;padding:16px 14px;color:#0e9e8a"><b>32분</b></td><td style="text-align:right;padding:16px 14px;color:#14233d"></td></tr>
     </table>
-    <p class="small" style="color:#dbe3ef">모델 시간에는 지상 이동 30분을 더했다. 런던 실제 시간은 2026년 겨울 시간표</p>
+    <p class="small" style="color:#3b4b64">모델 시간에는 지상 이동 30분을 더했다. 런던 실제 시간은 2026년 겨울 시간표</p>
   </div>
   <div style="display:flex;flex-direction:column;gap:24px">
-    <div class="card rise d2" style="padding:30px 34px;gap:10px"><p class="label teal">궁금증 ① 해결</p><div style="display:flex;align-items:baseline;gap:12px"><p class="num teal n" style="font-size:110px">4</p><p class="hnum teal" style="font-size:44px">배 정확</p></div><p class="small" style="color:#dbe3ef">평균 오차가 2시간에서 32분으로 줄었다. 취리히의 수수께끼는 러시아 영공 때문이었다</p></div>
-    <div class="card rise d3" style="padding:30px 34px;gap:10px"><p class="label rose">남은 차이</p><p class="small" style="color:#dbe3ef">오는 편은 모델이 40분쯤 짧다. 실제 항로는 그날의 바람과 관제에 따라 정해지기 때문으로 보인다</p></div>
+    <div class="card rise d2" style="padding:30px 34px;gap:10px"><p class="label teal">궁금증 ① 해결</p><div style="display:flex;align-items:baseline;gap:12px"><p class="num teal n" style="font-size:110px">4</p><p class="hnum teal" style="font-size:44px">배 정확</p></div><p class="small" style="color:#3b4b64">평균 오차가 2시간에서 32분으로 줄었다. 취리히의 수수께끼는 러시아 영공 때문이었다</p></div>
+    <div class="card rise d3" style="padding:30px 34px;gap:10px"><p class="label rose">남은 차이</p><p class="small" style="color:#3b4b64">오는 편은 모델이 40분쯤 짧다. 실제 항로는 그날의 바람과 관제에 따라 정해지기 때문으로 보인다</p></div>
   </div>
 </div>
 <p class="src" style="margin-top:0">대한항공 KE907·KE908 런던 노선 시간표 (2026년 겨울), 인천–취리히 직항 운항 정보 (FlightsFrom)</p>
 
 </section>
 <section id="concorde" class="concorde " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">18 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">18 / 23</p></div></div>
 <p class="kicker">06 — 추가 탐구 ② 먼저, 콩코드는 어떤 비행기였나</p>
 <h2 style="font-size:60px">시간은 절반으로 줄지만, 연료는 4배가 든다</h2>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
@@ -450,41 +452,41 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
   <div class="card rise d3" style="padding:22px 30px;gap:4px"><p class="label orange">실제로 운항한 비행기</p><div style="display:flex;align-items:baseline;gap:12px"><p class="num orange n" style="font-size:72px">14</p><p class="hnum orange" style="font-size:34px">대</p></div><p class="small">주문은 대부분 취소. 2003년 운항 끝</p></div>
 </div>
 <div class="cols" style="margin-top:4px">
-  <div class="card rise d4" style="gap:10px;padding:26px 32px"><h3 style="font-size:32px">왜 사라졌을까</h3><p class="small" style="color:#dbe3ef">소닉붐 때문에 육지 위 초음속 비행이 금지돼 사실상 대서양 노선뿐. 태평양도 한 번에 못 건너 <b>인천–LA는 갈 수 없었다</b></p></div>
-  <div class="card rise d5" style="gap:10px;padding:26px 32px"><h3 style="font-size:32px" class="orange">매몰비용의 오류 (‘콩코드 오류’)</h3><p class="small" style="color:#dbe3ef">손해가 예상됐는데도 “이미 쓴 돈이 아깝다”며 개발을 계속했다. 판단은 <b>앞으로의 이익과 비용</b>으로 해야 한다</p></div>
+  <div class="card rise d4" style="gap:10px;padding:26px 32px"><h3 style="font-size:32px">왜 사라졌을까</h3><p class="small" style="color:#3b4b64">소닉붐 때문에 육지 위 초음속 비행이 금지돼 사실상 대서양 노선뿐. 태평양도 한 번에 못 건너 <b>인천–LA는 갈 수 없었다</b></p></div>
+  <div class="card rise d5" style="gap:10px;padding:26px 32px"><h3 style="font-size:32px" class="orange">매몰비용의 오류 (‘콩코드 오류’)</h3><p class="small" style="color:#3b4b64">손해가 예상됐는데도 “이미 쓴 돈이 아깝다”며 개발을 계속했다. 판단은 <b>앞으로의 이익과 비용</b>으로 해야 한다</p></div>
 </div>
 <p class="src">British Airways, Celebrating Concorde · 연료는 보잉 777-300ER(약 350석)과 비교한 어림값</p>
 
 </section>
 <section id="startour" class="startour " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">19 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">19 / 23</p></div></div>
 <p class="kicker">06 — 추가 탐구 ② 스타의 월드 투어라면?</p>
 <h2 style="font-size:58px">공연 한 번 매출이 콩코드 왕복 비용보다 훨씬 크다</h2>
 <div style="display:grid;grid-template-columns:420px minmax(0,1fr);gap:44px">
-  <div class="card rise d1" style="padding:28px 32px;gap:8px"><p class="label rose">콩코드 통째로 빌리기 (런던↔뉴욕 왕복)</p><div style="display:flex;align-items:baseline;gap:10px"><p class="num rose" style="font-size:80px">약 120</p><p class="hnum rose" style="font-size:34px">만 달러</p></div><p class="small" style="color:#dbe3ef">마지막 왕복 요금 £9,179 × 100석으로 어림. 약 17억 원</p></div>
+  <div class="card rise d1" style="padding:28px 32px;gap:8px"><p class="label rose">콩코드 통째로 빌리기 (런던↔뉴욕 왕복)</p><div style="display:flex;align-items:baseline;gap:10px"><p class="num rose" style="font-size:80px">약 120</p><p class="hnum rose" style="font-size:34px">만 달러</p></div><p class="small" style="color:#3b4b64">마지막 왕복 요금 £9,179 × 100석으로 어림. 약 17억 원</p></div>
   <div style="display:flex;flex-direction:column">
     <p class="small rise d1" style="margin-bottom:4px">공연 1회 평균 매출은 콩코드 왕복의 몇 배일까</p>
-    <div class="rise d2" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #2b3754"><div><h3 style="font-size:32px">테일러 스위프트</h3><p class="small" style="font-size:22px">Eras 투어</p></div><div style="height:30px;width:100%;background:#ff9a4a;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×11.6</p></div><div class="rise d3" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #2b3754"><div><h3 style="font-size:32px">콜드플레이</h3><p class="small" style="font-size:22px">Music of the Spheres</p></div><div style="height:30px;width:47%;background:#ff9a4a;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×5.4</p></div><div class="rise d4" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #2b3754"><div><h3 style="font-size:32px">블랙핑크</h3><p class="small" style="font-size:22px">Born Pink</p></div><div style="height:30px;width:36%;background:#ff9a4a;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×4.2</p></div>
+    <div class="rise d2" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #d6dfeb"><div><h3 style="font-size:32px">테일러 스위프트</h3><p class="small" style="font-size:22px">Eras 투어</p></div><div style="height:30px;width:100%;background:#ee7417;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×11.6</p></div><div class="rise d3" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #d6dfeb"><div><h3 style="font-size:32px">콜드플레이</h3><p class="small" style="font-size:22px">Music of the Spheres</p></div><div style="height:30px;width:47%;background:#ee7417;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×5.4</p></div><div class="rise d4" style="display:grid;grid-template-columns:300px 1fr 150px;align-items:center;gap:20px;padding:12px 0;border-bottom:2px solid #d6dfeb"><div><h3 style="font-size:32px">블랙핑크</h3><p class="small" style="font-size:22px">Born Pink</p></div><div style="height:30px;width:36%;background:#ee7417;border-radius:6px"></div><p class="hnum orange" style="font-size:44px;text-align:right">×4.2</p></div>
   </div>
 </div>
 <div class="cols" style="margin-top:4px">
-  <div class="card rise d5" style="gap:8px;padding:24px 30px"><h3 style="font-size:32px" class="teal">이득인 경우: 공연을 하나 더 할 수 있을 때</h3><p class="small" style="color:#dbe3ef">1985 라이브 에이드에서 필 콜린스는 런던 공연 뒤 콩코드를 타고 같은 날 미국 필라델피아 무대에도 섰다. 공연 1회만 늘어도 비용의 몇 배를 번다</p></div>
-  <div class="card rise d6" style="gap:8px;padding:24px 30px"><h3 style="font-size:32px" class="rose">그래도 콩코드가 살아남지 못한 이유</h3><p class="small" style="color:#dbe3ef">무대 장비는 화물로 며칠 걸려 옮겨서 가수만 빨라도 공연 수는 잘 안 늘고, 콩코드는 대서양만 건넜다. 이런 손님은 몇 명뿐이라 <b>매일 100석을 채울 수 없었다</b></p></div>
+  <div class="card rise d5" style="gap:8px;padding:24px 30px"><h3 style="font-size:32px" class="teal">이득인 경우: 공연을 하나 더 할 수 있을 때</h3><p class="small" style="color:#3b4b64">1985 라이브 에이드에서 필 콜린스는 런던 공연 뒤 콩코드를 타고 같은 날 미국 필라델피아 무대에도 섰다. 공연 1회만 늘어도 비용의 몇 배를 번다</p></div>
+  <div class="card rise d6" style="gap:8px;padding:24px 30px"><h3 style="font-size:32px" class="rose">그래도 콩코드가 살아남지 못한 이유</h3><p class="small" style="color:#3b4b64">무대 장비는 화물로 며칠 걸려 옮겨서 가수만 빨라도 공연 수는 잘 안 늘고, 콩코드는 대서양만 건넜다. 이런 손님은 몇 명뿐이라 <b>매일 100석을 채울 수 없었다</b></p></div>
 </div>
 <p class="src" style="margin-top:0">투어 매출: Eras $20.8억/149회, 콜드플레이 회당 $654만, Born Pink $3.3억/66회 (Billboard Boxscore) · 매출 기준 어림값, 1파운드 ≈ 1.3달러</p>
 
 </section>
 <section id="answers" class="answers " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">20 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk">결론</p><p class="lk on">추가 탐구</p><p class="pg">20 / 23</p></div></div>
 <p class="kicker">06 — 추가 탐구 정리</p>
 <h2>두 궁금증, 이렇게 해결했다</h2>
 <div class="cols" style="flex:1">
   <div class="card rise d1" style="gap:16px;padding:36px 40px">
     <p class="label blue">궁금증 ① 취리히는 왜 모델과 안 맞을까?</p>
     <h3 style="font-size:44px">바람만이 아니라 <span class="blue">하늘의 국경</span>도 항로를 정한다</h3>
-    <p class="small" style="color:#dbe3ef">러시아 영공이 닫혀 남쪽으로 돌아가고 있었다. 프로그램에 닫힌 하늘을 넣자</p>
+    <p class="small" style="color:#3b4b64">러시아 영공이 닫혀 남쪽으로 돌아가고 있었다. 프로그램에 닫힌 하늘을 넣자</p>
     <div style="display:flex;align-items:baseline;gap:18px;margin-top:auto"><p class="hnum rose" style="font-size:56px">2시간 01분</p><p class="hnum" style="font-size:40px;color:#8a97ad">→</p><p class="hnum teal" style="font-size:56px">32분</p></div>
     <p class="small">실제 시간표와의 평균 오차</p>
     <p class="small" style="font-size:22px">인천 ↔ 런던·취리히 4개 편 비교</p>
@@ -492,18 +494,18 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
   <div class="card rise d2" style="gap:16px;padding:36px 40px">
     <p class="label orange">궁금증 ② 콩코드, 스타의 투어라면 이득 아닐까?</p>
     <h3 style="font-size:44px"><span class="orange">스타에게는 이득</span>, 항공사에게는 손해였다</h3>
-    <p class="small" style="color:#dbe3ef">공연을 하나 더 할 수 있다면 스타는 콩코드를 빌려도 남는다. 하지만 그런 손님은 몇 명뿐이라 매일 비행기를 띄우는 항공사는 돈을 벌 수 없었다</p>
+    <p class="small" style="color:#3b4b64">공연을 하나 더 할 수 있다면 스타는 콩코드를 빌려도 남는다. 하지만 그런 손님은 몇 명뿐이라 매일 비행기를 띄우는 항공사는 돈을 벌 수 없었다</p>
     <div style="display:flex;gap:56px;margin-top:auto">
       <div><div style="display:flex;align-items:baseline;gap:8px"><p class="hnum orange" style="font-size:40px">×</p><p class="num orange" style="font-size:64px">11.6</p></div><p class="small">테일러 스위프트 공연 1회 매출 ÷ 콩코드 왕복 비용</p></div>
     </div>
   </div>
 </div>
-<p class="src" style="margin-top:0">결국 실제 항로는 <b style="color:#eef2f8">지구 모양 + 바람 + 국경 + 비용</b>을 함께 따져서 정해진다</p>
+<p class="src" style="margin-top:0">결국 실제 항로는 <b style="color:#14233d">지구 모양 + 바람 + 국경 + 비용</b>을 함께 따져서 정해진다</p>
 
 </section>
 <section id="learned" class="learned " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">21 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">21 / 23</p></div></div>
 <p class="kicker">07 — 한계와 제언 · 배우고 느낀 점</p>
 <h2>수학 시간의 원 하나가<br>조종사의 하늘로 이어졌다</h2>
 <div class="cols" style="flex:1">
@@ -523,8 +525,8 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="refs" class="refs " lang="ko" data-transition="fade" >
-<img class="bg" src="media/3cac8b98.jpg" alt="" data-alt="decorative">
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">22 / 23</p></div></div>
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><div class="links"><p class="lk">서론</p><p class="lk">개념</p><p class="lk">탐구</p><p class="lk">검증</p><p class="lk on">결론</p><p class="lk">추가 탐구</p><p class="pg">22 / 23</p></div></div>
 <p class="kicker">REFERENCES</p>
 <h2>참고한 자료</h2>
 <ul class="rise d1" style="font-size:25px;line-height:1.35;padding-left:40px;display:flex;flex-direction:column;gap:10px;margin:0">
@@ -543,12 +545,13 @@ h3 {font-size:40px;line-height:1.3;font-weight:700;color:var(--ink)}
 
 </section>
 <section id="thanks" class="thanks" lang="ko" data-transition="fade" data-transition-style="zoom 900ms">
-<video class="bg" src="media/8781d716.mp4" poster="media/cb3f5fbb.jpg" muted loop playsinline preload="auto" aria-label="우주에서 내려다본 한반도와 일본 쪽 지구의 가장자리가 천천히 자전하고, 그 위로 푸른 대기와 별이 보이는 영상" style=";object-fit:cover"></video>
-<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">JETSTREAM ROUTE LAB</p></div><p class="pg">23 / 23</p></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:28px;margin-top:40px">
+<img class="bg" src="media/9c3a0c89.jpg" alt="" data-alt="decorative">
+<video class="globe" src="media/ae93ade9.mp4" poster="media/34c4265a.jpg" muted loop playsinline preload="auto" aria-label="" style="left:1360px;top:560px;width:640px;height:640px;border-radius:50%;object-fit:cover"></video>
+<div class="nav"><div class="brand"><x-shape kind="ellipse" class="logo"></x-shape><p class="brandname">학술제 탐구 프로그램 · 공통수학 × 통합과학 × 통합사회</p></div><p class="pg">23 / 23</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:28px;margin-top:120px">
 <p class="kicker">THANK YOU</p>
 <h1 class="rise d1" style="text-align:center">감사합니다</h1>
-<p class="rise d2" style="font-size:34px;color:#c9d3e3;text-align:center">질문을 받겠습니다 · 10218 임지후</p>
+<p class="rise d2" style="font-size:34px;color:#3b4b64;text-align:center">질문을 받겠습니다 · 10218 임지후</p>
 </div>
 
 </section>
