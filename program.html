@@ -9,7 +9,7 @@
 <style>
 :root {
   --bg: #f4f1ea; --card: #fffdf8; --ink: #1d2433; --muted: #6b7280;
-  --line: #e2ddd2; --red: #d1495b; --blue: #2563c9; --orange: #e8873a; --green: #2a9d8f; --rose: #d6336c; --land: #d9d2c3; --sea: #e8eef5;
+  --line: #e2ddd2; --red: #d1495b; --blue: #2563c9; --orange: #e8873a; --green: #2a9d8f; --rose: #d6336c; --violet: #7c3aed; --land: #d9d2c3; --sea: #e8eef5;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
@@ -168,6 +168,7 @@ button { cursor: pointer; }
 .dtable th:first-child, .dtable td:first-child { text-align: left; }
 .dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }
 .zonetitle { margin: 0 0 4px; font-weight: 700; } .closedbox .zone { display: block; margin: 3px 0; font-size: 15px; } .closedbox .zone .muted { font-size: 12px; margin-left: 4px; }
+.violet { color: var(--violet); font-weight: 600; }
 
 </style>
 </head>
@@ -208,7 +209,7 @@ button { cursor: pointer; }
     <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="비행 진행">
   </div>
   <p class="note small">출발 시각은 아래 "지구 시각"을 따릅니다. 비행하는 동안 실제 태양 위치에 맞춰 낮과 밤이 바뀝니다.</p>
-  <p class="scenelegend">지나온 길 색: <b style="color:#1f9d55">초록</b> 뒷바람(빨라짐) · <b style="color:#d1495b">빨강</b> 맞바람(느려짐) · <b style="color:#b8860b">노랑</b> 앞뒤 바람이 거의 없음 · 비행기 위 화살표는 지금 부는 바람, 노란 점선은 옆바람에 밀린 정도(눈에 보이게 크게 그림)</p>
+  <p class="scenelegend">지나온 길 색: <b style="color:#1f9d55">초록</b> 뒷바람(빨라짐) · <b style="color:#d1495b">빨강</b> 맞바람(느려짐) · <b style="color:#b8860b">노랑</b> 앞뒤 바람이 거의 없음 · 비행기 위 화살표는 지금 부는 바람, 노란 점선은 옆바람에 밀린 정도(눈에 보이게 크게 그림) · 보라 점선은 닫은 하늘을 피하지 않았다면 갔을 길</p>
 </section>
 
 <section class="controls card">
@@ -286,7 +287,7 @@ button { cursor: pointer; }
 
 <section class="maps">
   <figure class="card">
-    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
+    <figcaption><b>① 평면 지도</b> (메르카토르) — <span class="red">빨간 점선</span>: 지도 위 직선, <span class="blue">파란 선</span>: 최단 경로(대권항로), <span class="orange">주황 선</span>: 가장 빠른 길 · 가는 편, <span class="green">초록 점선</span>: 가장 빠른 길 · 오는 편 (영공 닫힘을 켜면 우회 경로), <span class="rose">붉은 구역</span>: 닫은 하늘, <span class="violet">보라 점선</span>: 닫은 하늘을 피하지 않을 때의 길(비교용), 어두운 부분: 지금 밤인 지역, <span class="orange">주황 흐름</span>: 서풍(서→동), <span class="green">청록 흐름</span>: 동풍(동→서) · 진하고 길수록 센 바람</figcaption>
     <svg id="flat" viewBox="0 0 640 400"></svg>
   </figure>
   <figure class="card">
@@ -2417,6 +2418,18 @@ function createScene(svgEl, hudEl, env = {}) {
 
     const coords = profile.points.map((p) => [p.lon, p.lat]);
     const flown = coords.slice(0, pos.i).concat([[pos.lon, pos.lat]]);
+    // 위험한 하늘을 피하지 않았다면 갔을 길 (보라 점선)
+    const unsafe = env.unsafe ? env.unsafe() : null;
+    if (unsafe) {
+      world.append('path').datum({ type: 'LineString', coordinates: unsafe.map((p) => [p.lon, p.lat]) }).attr('d', path)
+        .attr('fill', 'none').attr('stroke', '#c4a5ff').attr('stroke-opacity', 0.9).attr('stroke-width', 2.2).attr('stroke-dasharray', '9 6');
+      const mid = unsafe[Math.floor(unsafe.length / 2)];
+      if (d3.geoDistance([mid.lon, mid.lat], [center.lon, center.lat]) < Math.PI / 2 - 0.05) {
+        const [mx, my] = proj([mid.lon, mid.lat]);
+        world.append('text').attr('x', mx).attr('y', my - 10).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', 700)
+          .attr('fill', '#d9c6ff').attr('paint-order', 'stroke').attr('stroke', '#1a1030').attr('stroke-width', 3).text('피하지 않으면 (위험)');
+      }
+    }
     world.append('path').datum({ type: 'LineString', coordinates: coords }).attr('d', path)
       .attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.45).attr('stroke-width', 1.5).attr('stroke-dasharray', '4 6');
     // 지나온 길은 그 구간의 바람에 따라 색칠: 뒷바람(빨라짐) 초록, 맞바람(느려짐) 빨강, 거의 없음 노랑
@@ -2542,7 +2555,7 @@ const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: t
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES, unsafe: () => { const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN]; return unsafePts(a, b); } });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -2772,6 +2785,12 @@ function shortPts(a, b, n = 200, closed = state.closed) {
   const r = fastCache.get(key);
   return r === 'free' ? pts : r.points;
 }
+// 위험한 하늘을 피하지 않았을 때의 길 (비교용): 지금 경로 방식 그대로, 닫힌 하늘을 무시하고 계산
+function unsafePts(a, b) {
+  if (!(state.closed && BLOCKED)) return null;
+  const p = state.routeMode === 'fast' ? openFor(a, b).points : shapePoints(a, b, 200);
+  return crosses(p) ? p : null;
+}
 // 지금 규칙(영공 닫힘/열림)에서의 가장 빠른 길
 function fastFor(a, b) {
   return (state.closed && closedFor(a, b)) || openFor(a, b);
@@ -2833,7 +2852,8 @@ function drawFlat() {
   const align = (pts) => { const k = Math.round((meanLon(pts) - ref) / 360); return pts.map((p) => ({ lat: p.lat, lon: p.lon - 360 * k })); };
   const st = align(mapStraightPoints(ORIGIN, d));
   const fo = align(fastFor(ORIGIN, d).points), fb = align(fastFor(d, ORIGIN).points);
-  const all = gc.concat(st, fo, fb);
+  const un = unsafePts(ORIGIN, d), uo = un ? align(un) : null;
+  const all = gc.concat(st, fo, fb, uo || []);
   const centerLon = (d3.min(all, (p) => p.lon) + d3.max(all, (p) => p.lon)) / 2;
   flatProj.rotate([-centerLon, 0]).center([0, 0]);
   flatProj.fitExtent([[40, 40], [600, 360]], { type: 'MultiPoint', coordinates: all.map((p) => [p.lon, p.lat]) });
@@ -2852,6 +2872,12 @@ function drawFlat() {
   flat.append('path').attr('d', toXY(gc)).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   flat.append('path').attr('d', toXY(fb)).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   flat.append('path').attr('d', toXY(fo)).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  if (uo) {
+    flat.append('path').attr('d', toXY(uo)).attr('fill', 'none').attr('stroke', 'var(--violet)').attr('stroke-width', 2.8).attr('stroke-dasharray', '9 5');
+    const m = flatProj([uo[Math.floor(uo.length / 2)].lon, uo[Math.floor(uo.length / 2)].lat]);
+    flat.append('text').attr('x', m[0]).attr('y', m[1] - 9).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 700)
+      .attr('fill', 'var(--violet)').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3).text('피하지 않으면 (위험)');
+  }
   drawWindLayers();
   if (COUNTRIES) drawCountryLabels(flat, COUNTRIES, flatProj, { box: [640, 400], size: 11, avoid: airportBoxes(flatProj, d, 640) });
   drawAirports(flat, flatProj, d);
@@ -2882,6 +2908,8 @@ function drawGlobe() {
   globe.append('path').datum(asLine(shortPts(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   globe.append('path').datum(asLine(fastFor(d, ORIGIN).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   globe.append('path').datum(asLine(fastFor(ORIGIN, d).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  const gun = unsafePts(ORIGIN, d);
+  if (gun) globe.append('path').datum(asLine(gun)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--violet)').attr('stroke-width', 2.5).attr('stroke-dasharray', '8 5');
   if (COUNTRIES) {
     const gc = [-rot[0], -rot[1]];
     drawCountryLabels(globe, COUNTRIES, globeProj, { size: 10, visible: (lo, la) => d3.geoDistance([lo, la], gc) < Math.PI / 2 - 0.35, avoid: airportBoxes(globeProj, d, 400, rot) });

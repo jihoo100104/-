@@ -40,7 +40,7 @@ const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: t
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES, unsafe: () => { const [a, b] = legDir() === 'out' ? [ORIGIN, DEST] : [DEST, ORIGIN]; return unsafePts(a, b); } });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -270,6 +270,12 @@ function shortPts(a, b, n = 200, closed = state.closed) {
   const r = fastCache.get(key);
   return r === 'free' ? pts : r.points;
 }
+// 위험한 하늘을 피하지 않았을 때의 길 (비교용): 지금 경로 방식 그대로, 닫힌 하늘을 무시하고 계산
+function unsafePts(a, b) {
+  if (!(state.closed && BLOCKED)) return null;
+  const p = state.routeMode === 'fast' ? openFor(a, b).points : shapePoints(a, b, 200);
+  return crosses(p) ? p : null;
+}
 // 지금 규칙(영공 닫힘/열림)에서의 가장 빠른 길
 function fastFor(a, b) {
   return (state.closed && closedFor(a, b)) || openFor(a, b);
@@ -331,7 +337,8 @@ function drawFlat() {
   const align = (pts) => { const k = Math.round((meanLon(pts) - ref) / 360); return pts.map((p) => ({ lat: p.lat, lon: p.lon - 360 * k })); };
   const st = align(mapStraightPoints(ORIGIN, d));
   const fo = align(fastFor(ORIGIN, d).points), fb = align(fastFor(d, ORIGIN).points);
-  const all = gc.concat(st, fo, fb);
+  const un = unsafePts(ORIGIN, d), uo = un ? align(un) : null;
+  const all = gc.concat(st, fo, fb, uo || []);
   const centerLon = (d3.min(all, (p) => p.lon) + d3.max(all, (p) => p.lon)) / 2;
   flatProj.rotate([-centerLon, 0]).center([0, 0]);
   flatProj.fitExtent([[40, 40], [600, 360]], { type: 'MultiPoint', coordinates: all.map((p) => [p.lon, p.lat]) });
@@ -350,6 +357,12 @@ function drawFlat() {
   flat.append('path').attr('d', toXY(gc)).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   flat.append('path').attr('d', toXY(fb)).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   flat.append('path').attr('d', toXY(fo)).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  if (uo) {
+    flat.append('path').attr('d', toXY(uo)).attr('fill', 'none').attr('stroke', 'var(--violet)').attr('stroke-width', 2.8).attr('stroke-dasharray', '9 5');
+    const m = flatProj([uo[Math.floor(uo.length / 2)].lon, uo[Math.floor(uo.length / 2)].lat]);
+    flat.append('text').attr('x', m[0]).attr('y', m[1] - 9).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 700)
+      .attr('fill', 'var(--violet)').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3).text('피하지 않으면 (위험)');
+  }
   drawWindLayers();
   if (COUNTRIES) drawCountryLabels(flat, COUNTRIES, flatProj, { box: [640, 400], size: 11, avoid: airportBoxes(flatProj, d, 640) });
   drawAirports(flat, flatProj, d);
@@ -380,6 +393,8 @@ function drawGlobe() {
   globe.append('path').datum(asLine(shortPts(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   globe.append('path').datum(asLine(fastFor(d, ORIGIN).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   globe.append('path').datum(asLine(fastFor(ORIGIN, d).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  const gun = unsafePts(ORIGIN, d);
+  if (gun) globe.append('path').datum(asLine(gun)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--violet)').attr('stroke-width', 2.5).attr('stroke-dasharray', '8 5');
   if (COUNTRIES) {
     const gc = [-rot[0], -rot[1]];
     drawCountryLabels(globe, COUNTRIES, globeProj, { size: 10, visible: (lo, la) => d3.geoDistance([lo, la], gc) < Math.PI / 2 - 0.35, avoid: airportBoxes(globeProj, d, 400, rot) });

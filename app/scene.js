@@ -121,6 +121,18 @@ export function createScene(svgEl, hudEl, env = {}) {
 
     const coords = profile.points.map((p) => [p.lon, p.lat]);
     const flown = coords.slice(0, pos.i).concat([[pos.lon, pos.lat]]);
+    // 위험한 하늘을 피하지 않았다면 갔을 길 (보라 점선)
+    const unsafe = env.unsafe ? env.unsafe() : null;
+    if (unsafe) {
+      world.append('path').datum({ type: 'LineString', coordinates: unsafe.map((p) => [p.lon, p.lat]) }).attr('d', path)
+        .attr('fill', 'none').attr('stroke', '#c4a5ff').attr('stroke-opacity', 0.9).attr('stroke-width', 2.2).attr('stroke-dasharray', '9 6');
+      const mid = unsafe[Math.floor(unsafe.length / 2)];
+      if (d3.geoDistance([mid.lon, mid.lat], [center.lon, center.lat]) < Math.PI / 2 - 0.05) {
+        const [mx, my] = proj([mid.lon, mid.lat]);
+        world.append('text').attr('x', mx).attr('y', my - 10).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', 700)
+          .attr('fill', '#d9c6ff').attr('paint-order', 'stroke').attr('stroke', '#1a1030').attr('stroke-width', 3).text('피하지 않으면 (위험)');
+      }
+    }
     world.append('path').datum({ type: 'LineString', coordinates: coords }).attr('d', path)
       .attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.45).attr('stroke-width', 1.5).attr('stroke-dasharray', '4 6');
     // 지나온 길은 그 구간의 바람에 따라 색칠: 뒷바람(빨라짐) 초록, 맞바람(느려짐) 빨강, 거의 없음 노랑
