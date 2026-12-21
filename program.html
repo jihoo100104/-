@@ -2242,8 +2242,61 @@ function detourHTML(before, after, label = '') {
     </div>`;
 }
 
+// ===== countries.js =====
+// countries.js — 국경선과 나라 이름 (이름이 서로 겹치지 않게 큰 나라부터 자리를 잡음)
+const KO_NAMES = {"100": "불가리아", "104": "미얀마", "108": "부룬디", "112": "벨라루스", "116": "캄보디아", "120": "카메룬", "124": "캐나다", "140": "중앙아프리카", "144": "스리랑카", "148": "차드", "152": "칠레", "156": "중국", "158": "대만", "170": "콜롬비아", "178": "콩고", "180": "콩고민주공화국", "188": "코스타리카", "191": "크로아티아", "192": "쿠바", "196": "사이프러스", "203": "체코공화국", "204": "베냉", "208": "덴마크", "214": "도미니카공화국", "218": "에콰도르", "222": "엘살바도르", "226": "적도기니", "231": "이디오피아", "232": "에리트레아", "233": "에스토니아", "238": "포클랜드섬", "242": "피지", "246": "핀란드", "250": "프랑스", "260": "프랑스령 남방", "262": "지부티", "266": "가봉", "268": "그루지아", "270": "감비아", "275": "팔레스타인", "276": "독일", "288": "가나", "300": "그리스", "304": "그린랜드", "320": "과테말라", "324": "기니", "328": "가이아나", "332": "아이티", "340": "온두라스", "348": "헝가리", "352": "아이슬란드", "356": "인도", "360": "인도네시아", "364": "이란", "368": "이라크", "372": "아일랜드", "376": "이스라엘", "380": "이탈리아", "384": "코트디부아르", "388": "자메이카", "392": "일본", "398": "카자흐스탄", "400": "요르단", "404": "케냐", "408": "북한", "410": "대한민국", "414": "쿠웨이트", "417": "키르기스스탄", "418": "라오스", "422": "레바논", "426": "레소토", "428": "라트비아", "430": "라이베리아", "434": "리비아", "440": "리투아니아", "442": "룩셈부르크", "450": "마다가스카르", "454": "말라위", "458": "말레이시아", "466": "말리", "478": "모리타니", "484": "멕시코", "496": "몽골", "498": "몰도바", "499": "몬테네그로", "504": "모로코", "508": "모잠비크", "512": "오만", "516": "나미비아", "524": "네팔", "528": "네덜란드", "540": "뉴칼레도니아", "548": "바누아투", "554": "뉴질랜드", "558": "니카라과", "562": "니제르", "566": "나이지리아", "578": "노르웨이", "586": "파키스탄", "591": "파나마", "598": "파푸아뉴기니", "600": "파라과이", "604": "페루", "608": "필리핀", "616": "폴랜드", "620": "포르투칼", "624": "기네비쏘", "626": "동티모르", "630": "푸에르토리코", "634": "카타르", "642": "루마니아", "643": "러시아", "646": "르완다", "682": "사우디아라비아", "686": "세네갈", "688": "세르비아", "694": "시에라리온", "703": "슬로바키아", "704": "베트남", "705": "슬로베니아", "706": "소말리아", "710": "남아프리카공화국", "716": "짐바브웨", "724": "스페인", "728": "남수단", "729": "수단", "732": "서사하라", "740": "수리남", "748": "스와질란드", "752": "스웨덴", "756": "스위스", "760": "시리아", "762": "타지키스탄", "764": "태국", "768": "토고", "780": "트리니다드토바고", "784": "아랍에미리트", "788": "튀니지아", "792": "튀르키예", "795": "투르크메니스탄", "800": "우간다", "804": "우크라이나", "807": "마케도니아", "818": "이집트", "826": "영국", "834": "탄자니아", "840": "미국", "854": "부르키나파소", "858": "우루과이", "860": "우즈베키스탄", "862": "베네수엘라", "887": "예멘", "894": "잠비아", "032": "아르헨티나", "044": "바하마", "076": "브라질", "068": "볼리비아", "084": "벨리즈", "072": "보츠와나", "024": "앙골라", "012": "알제리", "050": "방글라데시", "064": "부탄", "004": "아프가니스탄", "051": "아르메니아", "040": "오스트리아", "008": "알바니아", "056": "벨기에", "090": "솔로몬제도", "036": "호주", "031": "아제르바이잔", "096": "브루나이", "010": "안타티카", "070": "보스니아"};
+const BY_EN = { Kosovo: '코소보', 'N. Cyprus': '북키프로스', Somaliland: '소말릴란드' };
+
+// 나라마다: 이름, 이름을 쓸 위치(가장 큰 땅덩어리의 가운데), 넓이
+function prepareCountries(topo) {
+  const feats = topojson.feature(topo, topo.objects.countries).features;
+  const borders = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
+  const list = [];
+  for (const f of feats) {
+    const name = KO_NAMES[f.id] || BY_EN[f.properties && f.properties.name];
+    if (!name) continue;
+    let main = f.geometry;
+    if (f.geometry.type === 'MultiPolygon') {
+      let best = -1;
+      for (const poly of f.geometry.coordinates) {
+        const g = { type: 'Polygon', coordinates: poly }, a = d3.geoArea(g);
+        if (a > best) { best = a; main = g; }
+      }
+    }
+    list.push({ name, at: d3.geoCentroid(main), area: d3.geoArea(main) });
+  }
+  list.sort((p, q) => q.area - p.area);
+  return { borders, list };
+}
+
+// 이름 붙이기: 큰 나라부터, 이미 놓인 이름과 겹치면 글자를 조금 줄여 보고, 그래도 겹치면 생략
+function drawCountryLabels(g, info, proj, { visible = null, box = null, size = 11, fill = '#5b5346', halo = '#ffffff', avoid = [], minArea = 0 } = {}) {
+  const placed = avoid.slice();
+  const hit = (b) => placed.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+  const layer = g.append('g').attr('class', 'clabels').attr('pointer-events', 'none');
+  for (const c of info.list) {
+    if (c.area < minArea) continue;
+    if (visible && !visible(c.at[0], c.at[1])) continue;
+    const xy = proj(c.at);
+    if (!xy || !isFinite(xy[0])) continue;
+    for (const fs of [size, size * 0.82]) {
+      const w = c.name.length * fs * 0.95 + 4, h = fs + 3;
+      const b = [xy[0] - w / 2, xy[1] - h / 2, xy[0] + w / 2, xy[1] + h / 2];
+      if (box && (b[0] < 2 || b[1] < 2 || b[2] > box[0] - 2 || b[3] > box[1] - 2)) break;
+      if (hit(b)) continue;
+      placed.push(b);
+      layer.append('text').attr('x', xy[0]).attr('y', xy[1]).attr('dy', '0.35em').attr('text-anchor', 'middle')
+        .attr('font-size', fs.toFixed(1)).attr('fill', fill).attr('paint-order', 'stroke').attr('stroke', halo)
+        .attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').text(c.name);
+      break;
+    }
+  }
+  return layer;
+}
+
 // ===== scene.js =====
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
+
 
 
 const W = 960, H = 540;
@@ -2345,8 +2398,17 @@ function createScene(svgEl, hudEl, env = {}) {
     if (land) world.append('path').datum(land).attr('d', path).attr('fill', '#6f8f5a').attr('stroke', '#a9c08f').attr('stroke-width', 0.5);
     const closedShape = env.closed ? env.closed() : null;
     if (closedShape) world.append('path').datum(closedShape).attr('d', path).attr('fill', '#d6336c').attr('opacity', 0.45).attr('stroke', '#ff8fb3').attr('stroke-width', 1);
+    const cinfo = env.countries ? env.countries() : null;
+    if (cinfo) world.append('path').datum(cinfo.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#d8e4c8').attr('stroke-opacity', 0.55).attr('stroke-width', 0.8);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.62);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(96)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.15);
+    if (cinfo) {
+      const cc = [center.lon, center.lat];
+      // 화면 정보 상자(왼쪽 위)가 가리는 자리는 비워 둠
+      const sr = svgEl.getBoundingClientRect(), hr = hudEl.getBoundingClientRect(), k = W / (sr.width || W);
+      const hudBox = hr.width ? [(hr.left - sr.left) * k - 6, (hr.top - sr.top) * k - 6, (hr.right - sr.left) * k + 6, (hr.bottom - sr.top) * k + 6] : [0, 0, 380, 240];
+      drawCountryLabels(world, cinfo, proj, { box: [W, H], size: 13, fill: '#eef3e6', halo: '#1b2a1a', avoid: [hudBox], visible: (lo, la) => d3.geoDistance([lo, la], cc) < Math.PI / 2 - 0.12 });
+    }
     const windAt = env.windAt ? env.windAt() : null;
     if (windAt && env.parts && env.show && env.show()) {
       const c = [center.lon, center.lat];
@@ -2448,6 +2510,9 @@ function createScene(svgEl, hudEl, env = {}) {
 
 
 
+
+let COUNTRIES = null;
+
 const $ = (id) => document.getElementById(id);
 const km = (v) => `${Math.round(v).toLocaleString('ko-KR')} km`;
 const signedKm = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 10 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)).toLocaleString('ko-KR')} km`;
@@ -2477,7 +2542,7 @@ const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: t
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null) });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null), countries: () => COUNTRIES });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -2780,6 +2845,7 @@ function drawFlat() {
   flat.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#cfd8e3').attr('stroke-width', 0.6);
   if (land) flat.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) flat.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
+  if (COUNTRIES) flat.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.6).attr('stroke-linejoin', 'round');
   flat.append('path').attr('class', 'night').datum(nightCircle(sunAt(new Date(state.time)))).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.28);
   flatWind = state.showWind ? windLayer(flat, { width: 1.3 }) : null;
   flat.append('path').attr('d', toXY(st)).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
@@ -2787,6 +2853,7 @@ function drawFlat() {
   flat.append('path').attr('d', toXY(fb)).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   flat.append('path').attr('d', toXY(fo)).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
   drawWindLayers();
+  if (COUNTRIES) drawCountryLabels(flat, COUNTRIES, flatProj, { box: [640, 400], size: 11, avoid: airportBoxes(flatProj, d, 640) });
   drawAirports(flat, flatProj, d);
 }
 
@@ -2806,6 +2873,7 @@ function drawGlobe() {
   globe.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#cfd8e3').attr('stroke-width', 0.6);
   if (land) globe.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) globe.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
+  if (COUNTRIES) globe.append('path').datum(COUNTRIES.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#8f8572').attr('stroke-width', 0.5).attr('stroke-linejoin', 'round');
   globe.append('path').datum(nightCircle(sun)).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.35);
   globeWind = state.showWind ? windLayer(globe, { width: 1.2 }) : null;
   drawWindLayers();
@@ -2814,6 +2882,10 @@ function drawGlobe() {
   globe.append('path').datum(asLine(shortPts(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   globe.append('path').datum(asLine(fastFor(d, ORIGIN).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   globe.append('path').datum(asLine(fastFor(ORIGIN, d).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  if (COUNTRIES) {
+    const gc = [-rot[0], -rot[1]];
+    drawCountryLabels(globe, COUNTRIES, globeProj, { size: 10, visible: (lo, la) => d3.geoDistance([lo, la], gc) < Math.PI / 2 - 0.35, avoid: airportBoxes(globeProj, d, 400, rot) });
+  }
   drawAirports(globe, globeProj, d, rot);
   if (state.view === 'space') drawAxisAndSun(sun);
   $('viewNote').textContent = state.view === 'space'
@@ -2832,6 +2904,18 @@ function drawAxisAndSun(sun) {
   globe.append('text').attr('x', c[0] + ux * 192 + 6).attr('y', c[1] + uy * 192).attr('fill', '#fff').attr('font-size', 13).text('북극 · 자전축');
   globe.append('circle').attr('cx', 386).attr('cy', 200).attr('r', 9).attr('fill', '#f6c445');
   globe.append('text').attr('x', 392).attr('y', 386).attr('fill', '#f6c445').attr('font-size', 13).attr('text-anchor', 'end').text('태양은 오른쪽 방향 →');
+}
+
+// 공항 이름이 들어갈 자리: 나라 이름이 여기를 피하도록
+function airportBoxes(proj, d, width, rot) {
+  const out = [];
+  for (const a of [ORIGIN, d]) {
+    if (rot && d3.geoDistance([a.lon, a.lat], [-rot[0], -rot[1]]) > Math.PI / 2) continue;
+    const [x, y] = proj([a.lon, a.lat]);
+    const w = a.name.length * 14 + 10, right = x > width - 110;
+    out.push(right ? [x - w, y - 24, x + 8, y + 8] : [x - 8, y - 24, x + w, y + 8]);
+  }
+  return out;
 }
 
 function drawAirports(svg, proj, d, rot) {
@@ -3072,6 +3156,7 @@ Promise.resolve(LAND_TOPO)
 Promise.resolve(COUNTRIES_TOPO)
   .then((topo) => {
     const want = new Set(Object.values(ZONES).flatMap((z) => z.ids));
+    COUNTRIES = prepareCountries(topo);
     ZONE_FEATS = new Map(topojson.feature(topo, topo.objects.countries).features
       .filter((f) => want.has(String(f.id))).map((f) => [String(f.id), { feature: f, b: d3.geoBounds(f) }]));
     $('closedNote').textContent = '닫힌 하늘을 격자로 나누는 중입니다…';

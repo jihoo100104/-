@@ -1,6 +1,7 @@
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
 import { bearing, destinationPoint, sunAt } from './geo.js';
 import { windPaths, windLayer, windOnPlane } from './wind.js';
+import { drawCountryLabels } from './countries.js';
 
 const W = 960, H = 540;
 const GLOBE = { cx: 480, cy: 900, r: 750 }; // 지구 중심을 화면 아래에 두어 둥근 지평선이 보이게 함
@@ -101,8 +102,17 @@ export function createScene(svgEl, hudEl, env = {}) {
     if (land) world.append('path').datum(land).attr('d', path).attr('fill', '#6f8f5a').attr('stroke', '#a9c08f').attr('stroke-width', 0.5);
     const closedShape = env.closed ? env.closed() : null;
     if (closedShape) world.append('path').datum(closedShape).attr('d', path).attr('fill', '#d6336c').attr('opacity', 0.45).attr('stroke', '#ff8fb3').attr('stroke-width', 1);
+    const cinfo = env.countries ? env.countries() : null;
+    if (cinfo) world.append('path').datum(cinfo.borders).attr('d', path).attr('fill', 'none').attr('stroke', '#d8e4c8').attr('stroke-opacity', 0.55).attr('stroke-width', 0.8);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.62);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(96)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.15);
+    if (cinfo) {
+      const cc = [center.lon, center.lat];
+      // 화면 정보 상자(왼쪽 위)가 가리는 자리는 비워 둠
+      const sr = svgEl.getBoundingClientRect(), hr = hudEl.getBoundingClientRect(), k = W / (sr.width || W);
+      const hudBox = hr.width ? [(hr.left - sr.left) * k - 6, (hr.top - sr.top) * k - 6, (hr.right - sr.left) * k + 6, (hr.bottom - sr.top) * k + 6] : [0, 0, 380, 240];
+      drawCountryLabels(world, cinfo, proj, { box: [W, H], size: 13, fill: '#eef3e6', halo: '#1b2a1a', avoid: [hudBox], visible: (lo, la) => d3.geoDistance([lo, la], cc) < Math.PI / 2 - 0.12 });
+    }
     const windAt = env.windAt ? env.windAt() : null;
     if (windAt && env.parts && env.show && env.show()) {
       const c = [center.lon, center.lat];
