@@ -99,6 +99,8 @@ export function createScene(svgEl, hudEl, env = {}) {
     world.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', '#1d4f86');
     world.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.08);
     if (land) world.append('path').datum(land).attr('d', path).attr('fill', '#6f8f5a').attr('stroke', '#a9c08f').attr('stroke-width', 0.5);
+    const closedShape = env.closed ? env.closed() : null;
+    if (closedShape) world.append('path').datum(closedShape).attr('d', path).attr('fill', '#d6336c').attr('opacity', 0.45).attr('stroke', '#ff8fb3').attr('stroke-width', 1);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.62);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(96)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.15);
     const windAt = env.windAt ? env.windAt() : null;

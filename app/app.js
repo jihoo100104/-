@@ -38,7 +38,7 @@ const flight = { dir: 'round', leg: 'out', ended: false, progress: 0, playing: t
 const PARTS = createParticles(1600);
 let WIND_NOW = null;
 const windNow = () => WIND_NOW || (WIND_NOW = windFn());
-const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels });
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas, barrels, closed: () => (state.closed ? CLOSED_FEATURES : null) });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -128,7 +128,7 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 $('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
-$('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); });
+$('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); restartFlight(); });
 $('showWind').addEventListener('change', (e) => { state.showWind = e.target.checked; drawFlat(); drawGlobe(); drawScene(); });
 document.querySelectorAll('input[name=rmode]').forEach((r) => r.addEventListener('change', (e) => { state.routeMode = e.target.value; buildProfile(); restartFlight(); }));
 scene.onModeChange((m) => { $('follow').disabled = m === 'follow'; });
@@ -146,7 +146,7 @@ const legDir = () => (flight.dir === 'round' ? flight.leg : flight.dir);
 function profileFor(a, b) {
   if (state.routeMode === 'fast') return fastFor(a, b).profile;
   const segKm = state.shape === 'wgs84' ? ellipsoidKm : greatCircleKm;
-  return flightProfile(shapePoints(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
+  return flightProfile(shortPts(a, b, 300), state.tas, windFn(), segKm, altitudeFactor(state.alt));
 }
 // 왕복 정리 (지금 고른 경로 방식으로)
 function tripNow() {
@@ -214,6 +214,20 @@ function closedFor(a, b) {
   const r = fastCache.get(key);
   return r === 'none' ? null : r;
 }
+// 닫힌 하늘을 지나는지
+const lonN = (lon) => ((lon + 540) % 360) - 180;
+const crosses = (pts) => !!BLOCKED && pts.some((p) => BLOCKED.contains(lonN(p.lon), p.lat));
+// 영공이 닫혔을 때의 최단 경로: 닫힌 하늘을 지나면, 바람이 없다고 보고(= 거리만 따져서) 돌아가는 가장 짧은 길
+function shortPts(a, b, n = 200) {
+  const pts = shapePoints(a, b, n);
+  if (!(state.closed && BLOCKED)) return pts;
+  const key = ['short', a.code, b.code, state.alt, state.tas].join('|');
+  if (!fastCache.has(key)) {
+    fastCache.set(key, crosses(pts) ? (avoidRoute(a, b, state.tas, () => 0, altitudeFactor(state.alt), BLOCKED) || 'free') : 'free');
+  }
+  const r = fastCache.get(key);
+  return r === 'free' ? pts : r.points;
+}
 // 지금 규칙(영공 닫힘/열림)에서의 가장 빠른 길
 function fastFor(a, b) {
   return (state.closed && closedFor(a, b)) || openFor(a, b);
@@ -268,7 +282,7 @@ function drawWindLayers() {
 
 function drawFlat() {
   const d = DEST;
-  const gc = shapePoints(ORIGIN, d, 200);
+  const gc = shortPts(ORIGIN, d, 200);
   // 경로마다 경도를 ±360° 맞춰서 날짜변경선 근처에서도 같은 쪽에 그려지게 함
   const meanLon = (pts) => d3.mean(pts, (p) => p.lon);
   const ref = meanLon(gc);
@@ -318,7 +332,7 @@ function drawGlobe() {
   drawWindLayers();
   globe.append('path').datum({ type: 'LineString', coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]] }).attr('d', path).attr('fill', 'none').attr('stroke', '#e0a030').attr('stroke-width', 1);
   globe.append('path').datum(asLine(mapStraightPoints(ORIGIN, d, 400))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
-  globe.append('path').datum(asLine(shapePoints(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
+  globe.append('path').datum(asLine(shortPts(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   globe.append('path').datum(asLine(fastFor(d, ORIGIN).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   globe.append('path').datum(asLine(fastFor(ORIGIN, d).points)).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
   drawAirports(globe, globeProj, d, rot);
@@ -430,6 +444,13 @@ function update() {
     <dt class="fast">영공이 닫혔을 때 우회 · 오는 편</dt><dd class="fast">${hm(cb.hours)} <small>(열려 있을 때보다 ${minutes(cb.hours - ob.hours)}, 거리 ${signedKm(cb.km - ob.km)})</small></dd>`
     : `<dt class="fast">영공이 닫혔을 때</dt><dd class="fast"><small>${BLOCKED ? '출발지나 도착지가 닫힌 영공 안에 있어 계산할 수 없습니다.' : '지도 데이터를 불러오는 중입니다.'}</small></dd>`}`}`;
 
+  if (BLOCKED) {
+    const hit = crosses(shapePoints(ORIGIN, DEST, 120)) || crosses(openFor(ORIGIN, DEST).points) || crosses(openFor(DEST, ORIGIN).points);
+    $('closedHint').innerHTML = !state.closed ? ''
+      : hit ? `<b class="rose">이 노선은 닫힌 하늘을 피해 돌아갑니다.</b> 지도·지구본·비행 장면의 선이 모두 우회 경로로 바뀌었습니다.`
+      : `<b>이 노선(${ORIGIN.name}–${DEST.name})은 원래 닫힌 하늘을 지나지 않아서 달라지지 않습니다.</b> 유럽 노선을 골라 보세요: <button type="button" data-to="LHR">런던</button> <button type="button" data-to="HEL">헬싱키</button> <button type="button" data-to="CDG">파리</button> <button type="button" data-to="FRA">프랑크푸르트</button>`;
+    $('closedHint').querySelectorAll('button[data-to]').forEach((btn) => (btn.onclick = () => setAirports(null, btn.dataset.to)));
+  }
   buildProfile();
   $('trip').innerHTML = tripHTML(tripNow());
   if (flight.ended) showEnd();

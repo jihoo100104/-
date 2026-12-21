@@ -146,3 +146,4 @@ button { cursor: pointer; }
 .fbar i { display: block; height: 100%; background: linear-gradient(90deg, #f6c445, #e5484d); }
 .again { margin-top: 10px; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 10px; background: #ffd166; color: #160b02; border: 0; cursor: pointer; }
 @media (max-width: 700px) { .tgrid, .fgrid { grid-template-columns: 1fr; } .trow { grid-template-columns: 1fr; } .tval { text-align: left; } }
+.closedhint:empty { display: none; } .closedhint button { padding: 2px 10px; margin: 2px 2px 0 0; font-size: 13px; }
