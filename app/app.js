@@ -130,6 +130,21 @@ document.querySelectorAll('input[name=view]').forEach((r) => r.addEventListener(
 $('play').addEventListener('click', () => { flight.playing = !flight.playing; if (flight.playing && (flight.ended || flight.progress >= 1)) restartFlight(); syncPlay(); });
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
+// 전체화면: 브라우저 전체화면이 막혀 있으면(예: 다른 페이지 안에 들어간 경우) 창 전체를 덮는 방식으로
+const stageEl = document.querySelector('.stage');
+const isFull = () => document.fullscreenElement === stageEl || stageEl.classList.contains('fakefull');
+function syncFull() { $('fullscreen').textContent = isFull() ? '✕ 전체화면 끝내기' : '⛶ 전체화면'; drawScene(); }
+$('fullscreen').addEventListener('click', async () => {
+  if (isFull()) {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    stageEl.classList.remove('fakefull');
+  } else {
+    try { await stageEl.requestFullscreen(); } catch { stageEl.classList.add('fakefull'); }
+  }
+  syncFull();
+});
+document.addEventListener('fullscreenchange', syncFull);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && stageEl.classList.contains('fakefull')) { stageEl.classList.remove('fakefull'); syncFull(); } });
 for (const [id, z] of [['closed', 'ru'], ['closedME', 'me'], ['closedEtc', 'etc']]) {
   $(id).addEventListener('change', (e) => { state.zones[z] = e.target.checked; applyZones(); update(); restartFlight(); });
 }

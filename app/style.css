@@ -160,3 +160,11 @@ button { cursor: pointer; }
 .dtable .up { color: #d6336c; font-weight: 700; } .endinner .dtable .up { color: #ff8fb3; }
 .zonetitle { margin: 0 0 4px; font-weight: 700; } .closedbox .zone { display: block; margin: 3px 0; font-size: 15px; } .closedbox .zone .muted { font-size: 12px; margin-left: 4px; }
 .violet { color: var(--violet); font-weight: 600; }
+
+/* 전체화면 */
+.fsbtn { position: absolute; left: 12px; bottom: 12px; z-index: 6; font-size: 12px; padding: 4px 10px; border-radius: 8px;
+  background: rgba(14, 23, 38, 0.72); color: #dbe5f3; border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer; }
+.fsbtn:hover { background: rgba(14, 23, 38, 0.95); color: #fff; }
+.stage:fullscreen, .stage.fakefull { display: flex; align-items: center; justify-content: center; border-radius: 0; width: 100vw; height: 100vh; }
+.stage.fakefull { position: fixed; inset: 0; z-index: 1000; }
+.stage:fullscreen #scene, .stage.fakefull #scene { width: 100%; height: 100%; max-height: 100vh; }
