@@ -166,7 +166,7 @@ export function createScene(svgEl, hudEl, env = {}) {
     const wp = windOnPlane(u, pos.heading);
     const crab = Math.asin(Math.max(-0.9, Math.min(0.9, wp.cross / tas))) * 180 / Math.PI; // 기수를 바람 쪽으로 트는 각도
     const ar = (ang * Math.PI) / 180, rx = -Math.sin(ar), ry = Math.cos(ar); // 화면에서 진행 방향의 오른쪽
-    const push = (wp.cross / tas) * 150; // 옆으로 밀린 정도 (눈에 보이게 크게 그림)
+    const push = 0; // 비행기는 항상 선 위에: 옆바람은 기수를 바람 쪽으로 튼 각도로만 보여 줌
     const px = x + rx * push, py = y + ry * push;
     if (!planeHidden) {
       if (Math.abs(push) > 1.5) {
@@ -212,7 +212,7 @@ export function createScene(svgEl, hudEl, env = {}) {
       <span>땅에 대한 속도 <b class="${w > 20 ? 'tailc' : w < -20 ? 'headc' : ''}">${Math.round(g)} km/h</b> = 비행기 속도 ${Math.round(tas)} ${w >= 0 ? '+' : '−'} 바람 ${Math.abs(Math.round(w))}</span>
       <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
       <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>
-      <span>${Math.abs(wp.cross) < 15 ? '옆바람이 거의 없음' : `<b class="crossc">옆바람 ${Math.round(Math.abs(wp.cross))} km/h → ${wp.cross > 0 ? '오른쪽' : '왼쪽'}으로 밀림</b> · 기수를 ${wp.cross > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(crab).toFixed(0)}° 틀어 경로 유지`}</span>
+      <span>${Math.abs(wp.cross) < 15 ? '옆바람이 거의 없음' : `<b class="crossc">옆바람 ${Math.round(Math.abs(wp.cross))} km/h (${wp.cross > 0 ? '오른쪽' : '왼쪽'}으로 미는 바람)</b> · 기수를 ${wp.cross > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(crab).toFixed(0)}° 틀어 경로 유지`}</span>
       <span>아래 지역: ${day ? '낮' : '밤'} · ${now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (한국 시간)</span>`;
   }
 
