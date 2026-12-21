@@ -1,5 +1,6 @@
 // scene.js — 우주에서 지구를 가까이 보며 비행기가 날아가는 장면
 import { bearing, destinationPoint, sunAt } from './geo.js';
+import { windPaths, windLayer, windOnPlane } from './wind.js';
 
 const W = 960, H = 540;
 const GLOBE = { cx: 480, cy: 900, r: 750 }; // 지구 중심을 화면 아래에 두어 둥근 지평선이 보이게 함
@@ -8,7 +9,8 @@ const CAM_ANGLE = 45; // 비행기에서 45° 떨어진 지점을 지구본 중�
 // 작은 여객기 모양 (오른쪽을 향함)
 const PLANE = 'M14 0 L4 -1.6 L-2 -9 L-5 -9 L-1 -1.6 L-8 -1.4 L-11 -4.5 L-13 -4.5 L-11 0 L-13 4.5 L-11 4.5 L-8 1.4 L-1 1.6 L-5 9 L-2 9 L4 1.6 Z';
 
-export function createScene(svgEl, hudEl) {
+export function createScene(svgEl, hudEl, env = {}) {
+  // env: { windAt(): 바람 함수, parts: 바람 입자, show(): 바람을 보일지, tas(): 비행기 속도 }
   const svg = d3.select(svgEl);
   const proj = d3.geoOrthographic().scale(GLOBE.r).translate([GLOBE.cx, GLOBE.cy]).clipAngle(90);
   const path = d3.geoPath(proj);
@@ -99,13 +101,27 @@ export function createScene(svgEl, hudEl) {
     if (land) world.append('path').datum(land).attr('d', path).attr('fill', '#6f8f5a').attr('stroke', '#a9c08f').attr('stroke-width', 0.5);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.62);
     world.append('path').datum(d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(96)()).attr('d', path).attr('fill', '#020814').attr('opacity', 0.15);
+    const windAt = env.windAt ? env.windAt() : null;
+    if (windAt && env.parts && env.show && env.show()) {
+      const c = [center.lon, center.lat];
+      windLayer(world, { light: true, width: 1.6 }).set(windPaths(env.parts, windAt, proj, (lo, la) => d3.geoDistance([lo, la], c) < Math.PI / 2 - 0.02, [W, H]));
+    }
 
     const coords = profile.points.map((p) => [p.lon, p.lat]);
     const flown = coords.slice(0, pos.i).concat([[pos.lon, pos.lat]]);
     world.append('path').datum({ type: 'LineString', coordinates: coords }).attr('d', path)
       .attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', 0.45).attr('stroke-width', 1.5).attr('stroke-dasharray', '4 6');
-    world.append('path').datum({ type: 'LineString', coordinates: flown }).attr('d', path)
-      .attr('fill', 'none').attr('stroke', '#ffe7a3').attr('stroke-width', 2.5).attr('stroke-linecap', 'round');
+    // 지나온 길은 그 구간의 바람에 따라 색칠: 뒷바람(빨라짐) 초록, 맞바람(느려짐) 빨강, 거의 없음 노랑
+    const cls = (w) => (w > 20 ? 'tail' : w < -20 ? 'head' : 'calm');
+    const COL = { tail: '#6dffa8', head: '#ff7d7d', calm: '#ffe7a3' };
+    let run = [coords[0]], cur = cls(profile.windAlong[1] || 0);
+    const flush = () => { if (run.length > 1) world.append('path').datum({ type: 'LineString', coordinates: run }).attr('d', path).attr('fill', 'none').attr('stroke', COL[cur]).attr('stroke-width', 3).attr('stroke-linecap', 'round'); };
+    for (let i = 1; i < flown.length; i++) {
+      const c = cls(profile.windAlong[Math.min(i, profile.windAlong.length - 1)] || 0);
+      if (c !== cur) { run.push(flown[i]); flush(); run = [flown[i - 1], flown[i]]; cur = c; }
+      else run.push(flown[i]);
+    }
+    flush();
 
     // 출발·도착 공항
     for (const a of [profile.points[0], profile.points[profile.points.length - 1]]) {
@@ -120,9 +136,39 @@ export function createScene(svgEl, hudEl) {
     const ahead = positionAt(profile, Math.min(profile.total, t + profile.total * 0.004) || 0);
     const [x2, y2] = proj([ahead.lon, ahead.lat]);
     const ang = Math.hypot(x2 - x, y2 - y) > 0.01 ? (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI : 0;
-    if (!planeHidden) world.append('ellipse').attr('cx', x).attr('cy', y + 16).attr('rx', 10).attr('ry', 3).attr('fill', '#000').attr('opacity', 0.25);
-    if (!planeHidden) world.append('path').attr('d', PLANE).attr('transform', `translate(${x},${y}) rotate(${ang}) scale(1.1)`)
-      .attr('fill', '#ffffff').attr('stroke', '#0b1a33').attr('stroke-width', 0.8);
+    // 비행기에 부는 바람: 앞뒤(빨라짐·느려짐)와 옆(밀림)
+    const tas = env.tas ? env.tas() : 830;
+    const u = windAt ? windAt(pos.lat, pos.lon) : 0;
+    const wp = windOnPlane(u, pos.heading);
+    const crab = Math.asin(Math.max(-0.9, Math.min(0.9, wp.cross / tas))) * 180 / Math.PI; // 기수를 바람 쪽으로 트는 각도
+    const ar = (ang * Math.PI) / 180, rx = -Math.sin(ar), ry = Math.cos(ar); // 화면에서 진행 방향의 오른쪽
+    const push = (wp.cross / tas) * 150; // 옆으로 밀린 정도 (눈에 보이게 크게 그림)
+    const px = x + rx * push, py = y + ry * push;
+    if (!planeHidden) {
+      if (Math.abs(push) > 1.5) {
+        world.append('line').attr('x1', x).attr('y1', y).attr('x2', px).attr('y2', py)
+          .attr('stroke', '#ffd166').attr('stroke-width', 1.6).attr('stroke-dasharray', '3 3');
+      }
+      world.append('ellipse').attr('cx', px).attr('cy', py + 16).attr('rx', 10).attr('ry', 3).attr('fill', '#000').attr('opacity', 0.25);
+      world.append('path').attr('d', PLANE).attr('transform', `translate(${px},${py}) rotate(${ang - crab}) scale(1.1)`)
+        .attr('fill', '#ffffff').attr('stroke', '#0b1a33').attr('stroke-width', 0.8);
+      // 바람 화살표: 비행기 위쪽에, 바람이 부는 방향으로
+      if (Math.abs(u) > 8) {
+        const e1 = proj([pos.lon + 0.5, pos.lat]);
+        let ex = e1[0] - x, ey = e1[1] - y; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el;
+        const sgn = u > 0 ? 1 : -1, L = 14 + Math.min(60, Math.abs(u) / 3.2);
+        const cx = px - rx * 34, cy = py - ry * 34;
+        const x1 = cx - ex * sgn * L / 2, y1 = cy - ey * sgn * L / 2, x2 = cx + ex * sgn * L / 2, y2 = cy + ey * sgn * L / 2;
+        const col = wp.along > 20 ? '#6dffa8' : wp.along < -20 ? '#ff7d7d' : '#ffd166';
+        const hx = -ex * sgn, hy = -ey * sgn;
+        world.append('path').attr('d', `M${x1},${y1}L${x2 + hx * 6},${y2 + hy * 6}`)
+          .attr('stroke', col).attr('stroke-width', 3).attr('fill', 'none').attr('stroke-linecap', 'round');
+        world.append('path').attr('d', `M${x2 - hx * 3},${y2 - hy * 3}L${x2 + hx * 10 - hy * 7},${y2 + hy * 10 + hx * 7}L${x2 + hx * 10 + hy * 7},${y2 + hy * 10 - hx * 7}Z`)
+          .attr('fill', col);
+        world.append('text').attr('x', px - rx * 62).attr('y', py - ry * 62 + 4).attr('text-anchor', 'middle').attr('fill', col).attr('font-size', 12).attr('font-weight', 700)
+          .attr('paint-order', 'stroke').attr('stroke', '#03060f').attr('stroke-width', 3).text(`바람 ${Math.round(Math.abs(u))} km/h`);
+      }
+    }
 
     // 화면 정보
     const k = pos.i;
@@ -138,7 +184,10 @@ export function createScene(svgEl, hudEl) {
       <span>비행 ${fmt(t)} / ${fmt(profile.total)}</span>
       <span>${latS} · ${lonS} · 고도 순항</span>
       <span>남은 거리 ${Math.round(profile.totalKm - kmDone).toLocaleString('ko-KR')} km</span>
-      <span>땅에 대한 속도 ${Math.round(g)} km/h (${Math.abs(w) < 1 ? '바람 영향 없음' : w > 0 ? `뒷바람 +${Math.round(w)}` : `맞바람 ${Math.round(w)}`})</span>
+      <span>땅에 대한 속도 <b class="${w > 20 ? 'tailc' : w < -20 ? 'headc' : ''}">${Math.round(g)} km/h</b> = 비행기 속도 ${Math.round(tas)} ${w >= 0 ? '+' : '−'} 바람 ${Math.abs(Math.round(w))}</span>
+      <span class="gauge" title="땅에 대한 속도"><i class="${w > 20 ? 'tail' : w < -20 ? 'head' : ''}" style="width:${Math.min(100, g / 12)}%"></i><em style="left:${tas / 12}%"></em></span>
+      <span>${Math.abs(w) < 20 ? '앞뒤 바람이 거의 없음' : w > 0 ? `<b class="tailc">뒷바람 +${Math.round(w)} km/h → 빨라짐</b>` : `<b class="headc">맞바람 ${Math.round(w)} km/h → 느려짐</b>`}</span>
+      <span>${Math.abs(wp.cross) < 15 ? '옆바람이 거의 없음' : `<b class="crossc">옆바람 ${Math.round(Math.abs(wp.cross))} km/h → ${wp.cross > 0 ? '오른쪽' : '왼쪽'}으로 밀림</b> · 기수를 ${wp.cross > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(crab).toFixed(0)}° 틀어 경로 유지`}</span>
       <span>아래 지역: ${day ? '낮' : '밤'} · ${now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (한국 시간)</span>`;
   }
 

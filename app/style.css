@@ -109,3 +109,11 @@ button { cursor: pointer; }
 .closedbox { margin: 4px 0 14px; padding: 12px 14px; border: 1px solid #f1c2d3; background: #fff5f8; border-radius: 10px; }
 .closedbox .big { font-size: 16px; font-weight: 600; }
 .closedbox p { margin: 6px 0 0; }
+
+/* 바람 표시 */
+.hud .gauge { position: relative; display: block; width: 220px; height: 8px; margin: 3px 0 2px; border-radius: 4px; background: rgba(255,255,255,0.15); }
+.hud .gauge i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #ffe7a3; transition: width 0.2s; }
+.hud .gauge i.tail { background: #6dffa8; } .hud .gauge i.head { background: #ff7d7d; }
+.hud .gauge em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
+.hud .tailc { color: #6dffa8; font-size: inherit; margin: 0; } .hud .headc { color: #ff7d7d; font-size: inherit; margin: 0; } .hud .crossc { color: #ffd166; font-size: inherit; margin: 0; }
+.scenelegend { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 2px 0; }

@@ -6,6 +6,7 @@ import {
   flightHours, flightProfile, estimateFromActual, windProfile, bearing, fastestRoute, makeBlocked, avoidRoute,
 } from './geo.js';
 import { createScene } from './scene.js';
+import { createParticles, windPaths, windLayer } from './wind.js';
 
 const $ = (id) => document.getElementById(id);
 const km = (v) => `${Math.round(v).toLocaleString('ko-KR')} km`;
@@ -28,11 +29,15 @@ const apLabel = (a) => `${a.name} (${a.code}) · ${countryName(a.cc)}`;
 const TABLE_CODES = ['LAX', 'JFK', 'HNL', 'LHR', 'ZRH', 'CDG', 'HEL', 'DXB', 'SIN', 'SYD', 'NRT', 'GRU', 'JNB'];
 
 const nowMonth = new Date().getMonth() + 1;
-const state = { closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
+const state = { showWind: true, closed: false, routeMode: 'short', from: 'ICN', to: 'LAX', tas: 830, jet: 180, month: nowMonth, shape: 'wgs84', alt: 11, view: 'route', time: Date.now(), speed: 1 };
 let ORIGIN = BY_CODE.get(state.from), DEST = BY_CODE.get(state.to);
 let land = null;
 const flight = { dir: 'out', progress: 0, playing: true, duration: 45, departure: Date.now(), profile: null, waitUntil: 0 };
-const scene = createScene($('scene'), $('hud'));
+// 바람 입자: 세 그림(우주 장면·평면 지도·지구본)이 같은 입자를 함께 쓴다
+const PARTS = createParticles(1600);
+let WIND_NOW = null;
+const windNow = () => WIND_NOW || (WIND_NOW = windFn());
+const scene = createScene($('scene'), $('hud'), { windAt: windNow, parts: PARTS, show: () => state.showWind, tas: () => state.tas });
 
 // ---------- 입력 ----------
 // 공항 고르기: 칸을 누르면 목록이 열리고, 글자를 치면 이름·도시·나라·코드로 걸러진다
@@ -123,6 +128,7 @@ $('play').addEventListener('click', () => { flight.playing = !flight.playing; if
 $('restart').addEventListener('click', () => { restartFlight(); flight.playing = true; syncPlay(); });
 $('follow').addEventListener('click', () => scene.follow());
 $('closed').addEventListener('change', (e) => { state.closed = e.target.checked; update(); });
+$('showWind').addEventListener('change', (e) => { state.showWind = e.target.checked; drawFlat(); drawGlobe(); drawScene(); });
 document.querySelectorAll('input[name=rmode]').forEach((r) => r.addEventListener('change', (e) => { state.routeMode = e.target.value; buildProfile(); restartFlight(); }));
 scene.onModeChange((m) => { $('follow').disabled = m === 'follow'; });
 $('dur').addEventListener('change', (e) => { flight.duration = +e.target.value; });
@@ -225,6 +231,17 @@ globe.call(d3.drag().on('drag', (e) => {
 const asLine = (pts) => ({ type: 'LineString', coordinates: pts.map((p) => [p.lon, p.lat]) });
 const nightCircle = (sun) => d3.geoCircle().center([sun.lon + 180, -sun.lat]).radius(90)();
 
+let flatWind = null, globeWind = null;
+function drawWindLayers() {
+  if (!state.showWind) return;
+  const w = windNow();
+  if (flatWind) flatWind.set(windPaths(PARTS, w, flatProj, null, [640, 400]));
+  if (globeWind) {
+    const r = globeProj.rotate(), c = [-r[0], -r[1]];
+    globeWind.set(windPaths(PARTS, w, globeProj, (lo, la) => d3.geoDistance([lo, la], c) < Math.PI / 2 - 0.02, null));
+  }
+}
+
 function drawFlat() {
   const d = DEST;
   const gc = shapePoints(ORIGIN, d, 200);
@@ -247,10 +264,12 @@ function drawFlat() {
   if (land) flat.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) flat.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   flat.append('path').attr('class', 'night').datum(nightCircle(sunAt(new Date(state.time)))).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.28);
+  flatWind = state.showWind ? windLayer(flat, { width: 1.3 }) : null;
   flat.append('path').attr('d', toXY(st)).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
   flat.append('path').attr('d', toXY(gc)).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
   flat.append('path').attr('d', toXY(fb)).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 3).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
   flat.append('path').attr('d', toXY(fo)).attr('fill', 'none').attr('stroke', 'var(--orange)').attr('stroke-width', 3);
+  drawWindLayers();
   drawAirports(flat, flatProj, d);
 }
 
@@ -271,6 +290,8 @@ function drawGlobe() {
   if (land) globe.append('path').datum(land).attr('d', path).attr('fill', 'var(--land)');
   if (CLOSED_FEATURES && state.closed) globe.append('path').datum(CLOSED_FEATURES).attr('d', path).attr('fill', 'var(--rose)').attr('opacity', 0.35).attr('stroke', 'var(--rose)').attr('stroke-width', 1);
   globe.append('path').datum(nightCircle(sun)).attr('d', path).attr('fill', '#0b1a33').attr('opacity', 0.35);
+  globeWind = state.showWind ? windLayer(globe, { width: 1.2 }) : null;
+  drawWindLayers();
   globe.append('path').datum({ type: 'LineString', coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]] }).attr('d', path).attr('fill', 'none').attr('stroke', '#e0a030').attr('stroke-width', 1);
   globe.append('path').datum(asLine(mapStraightPoints(ORIGIN, d, 400))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--red)').attr('stroke-width', 2.5).attr('stroke-dasharray', '6 5');
   globe.append('path').datum(asLine(shapePoints(ORIGIN, d, 200))).attr('d', path).attr('fill', 'none').attr('stroke', 'var(--blue)').attr('stroke-width', 3);
@@ -320,7 +341,7 @@ function drawTime(full = false) {
   if (full) { drawFlat(); drawGlobe(); } else { updateFlatNight(); drawGlobe(); }
 }
 
-let lastReal = performance.now(), lastDraw = 0, lastScene = 0;
+let lastReal = performance.now(), lastDraw = 0, lastScene = 0, lastWind = 0;
 function tick(now) {
   const dt = now - lastReal;
   state.time += dt * state.speed;
@@ -336,11 +357,19 @@ function tick(now) {
     }
     if (now - lastScene > 33) { lastScene = now; drawScene(); }
   }
+  // 바람 입자는 비행기가 멈춰 있어도 계속 흐른다
+  if (state.showWind && now - lastWind > 33) {
+    PARTS.step(windNow(), Math.min(0.1, (now - lastWind) / 1000));
+    lastWind = now;
+    drawWindLayers();
+    if (!(flight.playing && flight.profile)) drawScene();
+  }
   requestAnimationFrame(tick);
 }
 
 // ---------- 결과 ----------
 function update() {
+  WIND_NOW = null;
   const d = DEST;
   $('tasVal').textContent = `${state.tas} km/h`;
   $('windVal').textContent = `${state.jet} km/h`;
